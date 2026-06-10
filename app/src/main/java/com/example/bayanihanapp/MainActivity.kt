@@ -23,7 +23,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.bayanihanapp.data.repository.AuthRepositoryImpl
 import com.example.bayanihanapp.di.SupabaseModule
-import com.example.bayanihanapp.presentation.LoginScreen
+import com.example.bayanihanapp.presentation.login.LoginScreen
 import com.example.bayanihanapp.presentation.components.BayanihanSnackbar
 import com.example.bayanihanapp.presentation.components.BottomNavBar
 import com.example.bayanihanapp.presentation.home.HomeScreen
