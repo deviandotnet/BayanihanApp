@@ -1,0 +1,5 @@
+{
+  "name": "bayanihan-project-skills",
+  "description": "Project-specific skills for the Bayanihan App, including UI, data layer, DI, and testing guidelines.",
+  "version": "1.0.0"
+}

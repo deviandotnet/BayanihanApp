@@ -180,7 +180,7 @@ fun LoginScreen() {
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Start
+                        horizontalArrangement = Arrangement.Start,
 
                     ) {
                         IconToggleButton(

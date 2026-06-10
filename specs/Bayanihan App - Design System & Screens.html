@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bayanihan App - Design System & Screens</title>
+    <meta name="description" content="Design system and screen mockups for the Bayanihan Pantry community surplus bridge app.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined|Material+Icons+Round" rel="stylesheet">
+    <style>
+        /* ===== CSS VARIABLES FROM Color.kt ===== */
+        :root {
+            /* Primary Brand Colors */
+            --bayanihan-green: #2E7D32;
+            --bayanihan-green-dark: #1B5E20;
+            --bayanihan-green-light: #81C784;
+
+            /* Secondary Colors */
+            --fresh-leaf: #A5D66D;
+            --soft-mint: #E8F5E9;
+
+            /* Accent Colors */
+            --food-orange: #F9A825;
+            --food-yellow: #FFD54F;
+
+            /* Surface Colors */
+            --surface-white: #FFFFFF;
+            --surface-light: #F7F8F7;
+            --card-background: #F1F8E9;
+
+            /* Text Colors */
+            --text-primary: #212121;
+            --text-secondary: #757575;
+
+            /* Status Colors */
+            --success-green: #4CAF50;
+            --warning-orange: #FF9800;
+            --error-red: #E53935;
+
+            /* Gradient Colors */
+            --gradient-green-start: #43A047;
+            --gradient-green-end: #1B5E20;
+
+            /* Light Theme (from Theme.kt) */
+            --primary: #2E7D32;
+            --on-primary: #FFFFFF;
+            --secondary: #A5D66D;
+            --on-secondary: #212121;
+            --tertiary: #F9A825;
+            --on-tertiary: #FFFFFF;
+            --background: #F7F8F7;
+            --on-background: #212121;
+            --surface: #FFFFFF;
+            --on-surface: #212121;
+            --primary-container: #E8F5E9;
+            --on-primary-container: #1B5E20;
+            --secondary-container: #F1F8E9;
+            --on-secondary-container: #212121;
+            --error: #E53935;
+            --on-error: #FFFFFF;
+
+            /* Shadows & Radius */
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+        }
+
+        /* ===== BASE STYLES ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(160deg, #f0f7f0 0%, #e8f0e8 40%, #f7f8f7 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* ===== HERO HEADER ===== */
+        .hero-header {
+            background: linear-gradient(135deg, var(--gradient-green-start) 0%, var(--gradient-green-end) 100%);
+            padding: 48px 32px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-header::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 200px; height: 200px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+        .hero-header::after {
+            content: '';
+            position: absolute;
+            bottom: -80px; left: -40px;
+            width: 260px; height: 260px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 50%;
+        }
+        .hero-title {
+            font-size: 52px;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.15);
+        }
+        .hero-subtitle {
+            font-size: 16px;
+            color: rgba(255,255,255,0.85);
+            font-weight: 500;
+            letter-spacing: 2px;
+        }
+        .hero-subtitle .heart { color: var(--food-orange); }
+        .hero-badge {
+            display: inline-block;
+            margin-top: 18px;
+            background: var(--food-orange);
+            color: #fff;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 1.5px;
+            padding: 6px 22px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 14px rgba(249,168,37,0.35);
+        }
+
+        /* ===== SECTION LAYOUT ===== */
+        .page-container { max-width: 1440px; margin: 0 auto; padding: 40px 24px 60px; }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            margin-top: 48px;
+        }
+        .section-header:first-child { margin-top: 0; }
+        .section-badge {
+            background: linear-gradient(135deg, var(--gradient-green-start), var(--gradient-green-end));
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 1.5px;
+            padding: 8px 20px;
+            border-radius: 24px;
+            text-transform: uppercase;
+        }
+        .section-line {
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--bayanihan-green-light), transparent);
+            border-radius: 1px;
+        }
+
+        /* ===== PHONE FRAME ===== */
+        .screens-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 28px;
+        }
+        .phone-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .phone-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+        }
+        .phone-frame {
+            width: 280px;
+            height: 580px;
+            background: var(--surface-white);
+            border-radius: 36px;
+            box-shadow: var(--shadow-lg), 0 0 0 2px rgba(0,0,0,0.04);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .phone-frame .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 20px 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: #fff;
+            flex-shrink: 0;
+        }
+        .status-bar .time { font-weight: 700; }
+        .status-bar .icons { display: flex; gap: 4px; font-size: 14px; }
+        .phone-frame .screen-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-bottom: 56px;
+            position: relative;
+        }
+        .phone-frame .screen-content::-webkit-scrollbar { width: 0; }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 56px;
+            background: #fff;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 8px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .nav-item.active { color: var(--bayanihan-green); font-weight: 600; }
+        .nav-item .material-icons-outlined { font-size: 22px; }
+
+        /* ===== SHARED UI COMPONENTS ===== */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gradient-green-start), var(--gradient-green-end));
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: var(--radius-lg);
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(46,125,50,0.25);
+        }
+        .btn-secondary {
+            background: var(--surface-white);
+            color: var(--bayanihan-green);
+            border: 1.5px solid var(--bayanihan-green);
+            padding: 10px 24px;
+            border-radius: var(--radius-lg);
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+        }
+        .btn-outline-light {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1.5px solid #ddd;
+            padding: 10px 24px;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+        }
+        .btn-ghost {
+            background: rgba(46,125,50,0.12);
+            color: var(--bayanihan-green);
+            border: 1.5px solid rgba(46,125,50,0.25);
+            padding: 10px 24px;
+            border-radius: var(--radius-lg);
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+        }
+        .chip {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid #ddd;
+            background: #fff;
+            color: var(--text-primary);
+        }
+        .chip.active {
+            background: var(--bayanihan-green);
+            color: #fff;
+            border-color: var(--bayanihan-green);
+        }
+        .chip-category {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid #e0e0e0;
+            background: var(--soft-mint);
+            color: var(--bayanihan-green-dark);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 10px 14px 10px 38px;
+            border: 1.5px solid #ddd;
+            border-radius: var(--radius-lg);
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            color: var(--text-primary);
+            background: #fff;
+        }
+        .input-field:focus { border-color: var(--bayanihan-green); }
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+        .input-wrapper .material-icons-outlined {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+
+        /* Card */
+        .food-card {
+            background: #fff;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            width: 110px;
+            flex-shrink: 0;
+        }
+        .food-card .food-img {
+            width: 100%;
+            height: 72px;
+            background: linear-gradient(135deg, var(--soft-mint), var(--card-background));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .food-card .food-img .emoji { font-size: 32px; }
+        .food-card .discount-badge {
+            position: absolute;
+            top: 4px; left: 4px;
+            background: var(--error-red);
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 8px;
+        }
+        .food-card .stock-badge {
+            position: absolute;
+            top: 4px; right: 4px;
+            background: var(--food-orange);
+            color: #fff;
+            font-size: 8px;
+            font-weight: 700;
+            padding: 2px 5px;
+            border-radius: 6px;
+        }
+        .food-card .food-info {
+            padding: 6px 8px;
+        }
+        .food-card .food-name {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .food-card .food-vendor {
+            font-size: 8px;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .food-card .food-price {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .food-card .food-price .current {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--bayanihan-green);
+        }
+        .food-card .food-price .original {
+            font-size: 9px;
+            color: var(--text-secondary);
+            text-decoration: line-through;
+        }
+        .food-card .food-meta {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 3px;
+            font-size: 8px;
+            color: var(--text-secondary);
+        }
+
+        /* Horizontal scroll */
+        .h-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 4px 0;
+        }
+        .h-scroll::-webkit-scrollbar { height: 0; }
+
+        /* Status tag */
+        .status-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 9px;
+            font-weight: 700;
+        }
+        .status-tag.ready { background: #E8F5E9; color: var(--bayanihan-green); }
+        .status-tag.preparing { background: #FFF3E0; color: var(--warning-orange); }
+        .status-tag.on-the-way { background: #E3F2FD; color: #1976D2; }
+        .status-tag.new-tag { background: #E8F5E9; color: var(--bayanihan-green); }
+        .status-tag.sold-out { background: #FFEBEE; color: var(--error-red); }
+        .status-tag.completed { background: #F3E5F5; color: #7B1FA2; }
+
+        /* Section within phone */
+        .section-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .section-title-row h3 {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        .section-title-row .see-all {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--bayanihan-green);
+        }
+
+        /* Order card */
+        .order-card {
+            background: #fff;
+            border-radius: var(--radius-md);
+            padding: 10px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 8px;
+            border-left: 3px solid var(--bayanihan-green);
+        }
+        .order-card .order-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        .order-card .order-id {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .order-card .order-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .order-card .order-vendor {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+        .order-card .order-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 6px;
+        }
+        .order-card .order-price {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--bayanihan-green);
+        }
+        .order-card .qr-btn {
+            font-size: 9px;
+            font-weight: 700;
+            background: var(--bayanihan-green);
+            color: #fff;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Listing card */
+        .listing-card {
+            display: flex;
+            gap: 10px;
+            background: #fff;
+            border-radius: var(--radius-md);
+            padding: 10px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 8px;
+            align-items: center;
+        }
+        .listing-card .listing-img {
+            width: 48px; height: 48px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--soft-mint), var(--card-background));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .listing-card .listing-info { flex: 1; min-width: 0; }
+        .listing-card .listing-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .listing-card .listing-detail {
+            font-size: 9px;
+            color: var(--text-secondary);
+        }
+        .listing-card .listing-price {
+            display: flex; gap: 4px; align-items: center;
+        }
+        .listing-card .listing-price .current {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--bayanihan-green);
+        }
+        .listing-card .listing-price .original {
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-decoration: line-through;
+        }
+
+        /* Impact card */
+        .impact-card {
+            background: linear-gradient(135deg, var(--gradient-green-start), var(--gradient-green-end));
+            border-radius: var(--radius-md);
+            padding: 12px;
+            color: #fff;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+        .impact-card .impact-stat .value {
+            font-size: 18px;
+            font-weight: 800;
+        }
+        .impact-card .impact-stat .label {
+            font-size: 8px;
+            opacity: 0.85;
+            font-weight: 500;
+        }
+
+        /* Profile menu */
+        .profile-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .profile-menu-item:last-child { border-bottom: none; }
+        .profile-menu-item .material-icons-outlined {
+            font-size: 18px;
+            color: var(--bayanihan-green);
+        }
+        .profile-menu-item.logout .material-icons-outlined { color: var(--error-red); }
+        .profile-menu-item.logout { color: var(--error-red); }
+
+        /* Quick actions grid */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+        .quick-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .quick-action .qa-icon {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: var(--soft-mint);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bayanihan-green);
+        }
+        .quick-action .qa-icon .material-icons-outlined { font-size: 20px; }
+        .quick-action .qa-label {
+            font-size: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0;
+            background: var(--surface-light);
+            border-radius: 10px;
+            padding: 3px;
+            margin-bottom: 12px;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 6px 8px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .tab.active {
+            background: var(--bayanihan-green);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Map placeholder */
+        .map-placeholder {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, #c8e6c9, #a5d6a7, #81c784);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .map-pin {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .map-pin .material-icons-round {
+            font-size: 28px;
+            color: var(--bayanihan-green-dark);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+        .map-pin .pin-label {
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 8px;
+            font-weight: 700;
+            box-shadow: var(--shadow-sm);
+            margin-top: -4px;
+        }
+
+        /* Chart placeholder */
+        .chart-area {
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(180deg, rgba(46,125,50,0.08) 0%, rgba(46,125,50,0.02) 100%);
+            border-radius: var(--radius-md);
+            position: relative;
+            overflow: hidden;
+        }
+        .chart-line {
+            position: absolute;
+            bottom: 10px; left: 8px; right: 8px;
+            height: 60px;
+        }
+        .chart-line svg { width: 100%; height: 100%; }
+
+        /* ===== DESIGN SYSTEM PANEL ===== */
+        .design-system-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 28px;
+        }
+        .ds-panel {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+        }
+        .ds-panel h3 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+
+        /* Color swatches */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 12px;
+        }
+        .color-swatch {
+            text-align: center;
+        }
+        .color-swatch .swatch {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 14px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 6px;
+        }
+        .color-swatch .swatch-name {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .color-swatch .swatch-hex {
+            font-size: 9px;
+            color: var(--text-secondary);
+            font-family: monospace;
+        }
+
+        /* Typography showcase */
+        .typo-row {
+            display: flex;
+            align-items: baseline;
+            gap: 16px;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .typo-row:last-child { border-bottom: none; }
+        .typo-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            min-width: 70px;
+            flex-shrink: 0;
+        }
+
+        /* Icon grid */
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 10px;
+        }
+        .icon-item {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            background: var(--surface-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bayanihan-green);
+        }
+        .icon-item .material-icons-outlined { font-size: 20px; }
+
+        /* Components */
+        .component-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .component-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Category icons in home */
+        .category-grid {
+            display: flex;
+            gap: 10px;
+            justify-content: space-around;
+        }
+        .category-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .category-item .cat-icon {
+            width: 44px; height: 44px;
+            border-radius: 14px;
+            background: var(--soft-mint);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .category-item .cat-label {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Filter chips row */
+        .filter-chips {
+            display: flex;
+            gap: 6px;
+            padding: 4px 0;
+            overflow-x: auto;
+        }
+        .filter-chips::-webkit-scrollbar { height: 0; }
+        .filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 10px;
+            font-weight: 600;
+            border: 1px solid #ddd;
+            background: #fff;
+            color: var(--text-primary);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .filter-chip .material-icons-outlined { font-size: 12px; }
+
+        /* Create listing form */
+        .form-group {
+            margin-bottom: 10px;
+        }
+        .form-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            display: block;
+        }
+        .form-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1.5px solid #ddd;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-family: inherit;
+            outline: none;
+            color: var(--text-primary);
+        }
+        .form-input:focus { border-color: var(--bayanihan-green); }
+        .form-row {
+            display: flex;
+            gap: 8px;
+        }
+        .form-row .form-group { flex: 1; }
+
+        /* Insight stat card */
+        .insight-stat {
+            background: #fff;
+            border-radius: var(--radius-md);
+            padding: 10px;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+        }
+        .insight-stat .stat-value {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--bayanihan-green);
+        }
+        .insight-stat .stat-label {
+            font-size: 8px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .insight-stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        /* Nearby deal list item */
+        .nearby-item {
+            display: flex;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+            align-items: center;
+        }
+        .nearby-item:last-child { border-bottom: none; }
+        .nearby-item .nearby-img {
+            width: 48px; height: 48px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--soft-mint), var(--card-background));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .nearby-item .nearby-info { flex: 1; min-width: 0; }
+        .nearby-item .nearby-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .nearby-item .nearby-detail {
+            font-size: 9px;
+            color: var(--text-secondary);
+        }
+        .nearby-item .nearby-price {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--bayanihan-green);
+        }
+
+        /* Banner */
+        .promo-banner {
+            background: linear-gradient(135deg, var(--gradient-green-start), var(--gradient-green-end));
+            border-radius: var(--radius-md);
+            padding: 14px;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+        .promo-banner::after {
+            content: '';
+            position: absolute;
+            right: -20px; bottom: -20px;
+            width: 80px; height: 80px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+        }
+        .promo-banner .promo-title {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 2px;
+        }
+        .promo-banner .promo-sub {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+        .promo-banner .promo-btn {
+            margin-top: 8px;
+            display: inline-block;
+            background: var(--food-orange);
+            color: #fff;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Vendor header */
+        .vendor-header {
+            background: #fff;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .vendor-header .greeting {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        .vendor-header .vendor-name {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        .vendor-header .vendor-avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--soft-mint), var(--fresh-leaf));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        /* Toggle switch */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+        .toggle {
+            width: 32px;
+            height: 18px;
+            background: #ddd;
+            border-radius: 9px;
+            position: relative;
+            cursor: pointer;
+        }
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px; left: 2px;
+            width: 14px; height: 14px;
+            background: #fff;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+
+        /* Insights top sellers */
+        .top-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .top-item:last-child { border-bottom: none; }
+        .top-rank {
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: var(--soft-mint);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--bayanihan-green);
+            flex-shrink: 0;
+        }
+        .top-name {
+            flex: 1;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .top-count {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--bayanihan-green);
+        }
+
+        /* Image upload placeholder */
+        .img-upload {
+            width: 100%;
+            height: 100px;
+            border: 2px dashed #ccc;
+            border-radius: var(--radius-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            gap: 4px;
+        }
+        .img-upload .material-icons-outlined { font-size: 28px; }
+        .img-upload span { font-size: 10px; font-weight: 600; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .screens-grid {
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 20px;
+            }
+            .hero-title { font-size: 36px; }
+            .design-system-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Animation */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .phone-wrapper { animation: fadeInUp 0.6s ease-out both; }
+        .phone-wrapper:nth-child(2) { animation-delay: 0.1s; }
+        .phone-wrapper:nth-child(3) { animation-delay: 0.2s; }
+        .phone-wrapper:nth-child(4) { animation-delay: 0.3s; }
+        .phone-wrapper:nth-child(5) { animation-delay: 0.4s; }
+        .phone-wrapper:nth-child(6) { animation-delay: 0.5s; }
+
+        .ds-panel { animation: fadeInUp 0.6s ease-out both; }
+        .ds-panel:nth-child(2) { animation-delay: 0.1s; }
+        .ds-panel:nth-child(3) { animation-delay: 0.2s; }
+        .ds-panel:nth-child(4) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HERO HEADER ===== -->
+    <header class="hero-header" id="hero">
+        <h1 class="hero-title">BAYANIHAN PANTRY</h1>
+        <p class="hero-subtitle"><span class="heart">♥</span> Community Surplus Bridge <span class="heart">♥</span></p>
+        <div class="hero-badge">Design System & Screens</div>
+    </header>
+
+    <div class="page-container">
+
+        <!-- ============================================================ -->
+        <!-- CONSUMER APP SCREENS -->
+        <!-- ============================================================ -->
+        <div class="section-header">
+            <div class="section-badge">Consumer App Screens</div>
+            <div class="section-line"></div>
+        </div>
+
+        <div class="screens-grid" id="consumer-screens">
+
+            <!-- 1. LOGIN SCREEN -->
+            <div class="phone-wrapper">
+                <div class="phone-label">Login</div>
+                <div class="phone-frame">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="icons">
+                            <span class="material-icons-outlined" style="font-size:14px">signal_cellular_alt</span>
+                            <span class="material-icons-outlined" style="font-size:14px">wifi</span>
+                            <span class="material-icons-outlined" style="font-size:14px">battery_full</span>
+                        </div>
+                    </div>
+                    <div class="screen-content" style="padding-bottom:0;">
+                        <div style="text-align:center;padding:20px 16px 0;">
+                            <!-- Logo placeholder -->
+                            <div style="width:80px;height:80px;margin:0 auto 4px;border-radius:50%;background:linear-gradient(135deg,var(--soft-mint),var(--card-background));display:flex;align-items:center;justify-content:center;">
+                                <span style="font-size:40px;">🌿</span>
+                            </div>
+                            <div style="font-size:36px;font-weight:900;background:linear-gradient(135deg,var(--gradient-green-start),var(--gradient-green-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;">Bayanihan</div>
+                            <div style="font-size:22px;font-weight:800;color:var(--bayanihan-green-dark);letter-spacing:1px;">PANTRY</div>
+                            <div style="font-size:12px;font-weight:700;color:var(--bayanihan-green-dark);margin-bottom:14px;">Save food. Share hope.</div>
+                        </div>
+                        <div style="padding:0 16px;">
+                            <div class="input-wrapper" style="margin-bottom:8px;">
+                                <span class="material-icons-outlined">person</span>
+                                <input class="input-field" placeholder="Email address" id="login-email">
+                            </div>
+                            <div class="input-wrapper" style="margin-bottom:8px;">
+                                <span class="material-icons-outlined">lock</span>
+                                <input class="input-field" type="password" placeholder="Password" id="login-password">
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                                <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-secondary);cursor:pointer;">
+                                    <span class="material-icons-outlined" style="font-size:18px;color:var(--text-secondary);">check_box_outline_blank</span>
+                                    Remember me
+                                </label>
+                                <span style="font-size:11px;font-weight:600;color:var(--bayanihan-green);cursor:pointer;">Forgot Password?</span>
+                            </div>
+                            <button class="btn-primary" id="login-btn" style="margin-bottom:10px;">Log In</button>
+                            <div style="text-align:center;font-size:11px;color:var(--text-secondary);font-weight:600;margin-bottom:10px;">or continue with</div>
+                            <button class="btn-outline-light" id="guest-btn" style="margin-bottom:8px;">Continue as Guest</button>
+                            <button class="btn-ghost" id="register-btn">Create an Account</button>
+                        </div>
+                        <!-- Bottom illustration -->
+                        <div style="margin-top:auto;background:linear-gradient(180deg,transparent 0%,var(--soft-mint) 50%,var(--fresh-leaf) 100%);height:70px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;">
+                            <span style="font-size:28px;">🥬🍅🥕🌽🥦</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. HOME / DISCOVER SCREEN -->
+            <div class="phone-wrapper">
+                <div class="phone-label">Home / Discover</div>
+                <div class="phone-frame">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="icons">
+                            <span class="material-icons-outlined" style="font-size:14px">signal_cellular_alt</span>
+                            <span class="material-icons-outlined" style="font-size:14px">wifi</span>
+                            <span class="material-icons-outlined" style="font-size:14px">battery_full</span>
+                        </div>
+                    </div>
+                    <div class="screen-content" style="padding:12px 14px;">
+                        <!-- Greeting -->
+                        <div style="margin-bottom:10px;">
+                            <div style="font-size:14px;color:var(--text-secondary);">Good evening,</div>
+                            <div style="font-size:20px;font-weight:800;">Losam 👋</div>
+                            <div style="font-size:10px;color:var(--text-secondary);display:flex;align-items:center;gap:3px;">
+                                <span class="material-icons-outlined" style="font-size:12px;">location_on</span> Barangay Sea
+                            </div>
+                        </div>
+                        <!-- Promo banner -->
+                        <div class="promo-banner" style="margin-bottom:12px;">
+                            <div class="promo-title">Save Meals Today</div>
+                            <div class="promo-sub">18 surplus items near you</div>
+                            <button class="promo-btn" id="browse-now-btn">Browse Now</button>
+                        </div>
+                        <!-- Categories -->
+                        <div class="section-title-row">
+                            <h3>Categories</h3>
+                            <span class="see-all">See all</span>
+                        </div>
+                        <div class="category-grid" style="margin-bottom:14px;">
+                            <div class="category-item"><div class="cat-icon">🍞</div><div class="cat-label">Bakery</div></div>
+                            <div class="category-item"><div class="cat-icon">🍲</div><div class="cat-label">Meals</div></div>
+                            <div class="category-item"><div class="cat-icon">🥬</div><div class="cat-label">Produce</div></div>
+                            <div class="category-item"><div class="cat-icon">🍰</div><div class="cat-label">Desserts</div></div>
+                            <div class="category-item"><div class="cat-icon">💚</div><div class="cat-label">Donate</div></div>
+                        </div>
+                        <!-- Nearby Deals -->
+                        <div class="section-title-row">
+                            <h3>Nearby Deals</h3>
+                            <span class="see-all">See all</span>
+                        </div>
+                        <div class="h-scroll" style="margin-bottom:14px;">
+                            <div class="food-card">
+                                <div class="food-img">
+                                    <span class="emoji">🍞</span>
+                                    <span class="discount-badge">-60%</span>
+                                    <span class="stock-badge">1h left</span>
+                                </div>
+                                <div class="food-info">
+                                    <div class="food-name">Bread Bundle</div>
+                                    <div class="food-vendor">Ana's Bakery</div>
+                                    <div class="food-price"><span class="current">₱50</span><span class="original">₱100</span></div>
+                                    <div class="food-meta"><span class="material-icons-outlined" style="font-size:10px;">place</span> 0.3 km</div>
+                                </div>
+                            </div>
+                            <div class="food-card">
+                                <div class="food-img">
+                                    <span class="emoji">🍱</span>
+                                    <span class="discount-badge">-45%</span>
+                                    <span class="stock-badge">4h left</span>
+                                </div>
+                                <div class="food-info">
+                                    <div class="food-name">Rice Meals Pack</div>
+                                    <div class="food-vendor">Kaye Bert's Kitchen</div>
+                                    <div class="food-price"><span class="current">₱50</span><span class="original">₱100</span></div>
+                                    <div class="food-meta"><span class="material-icons-outlined" style="font-size:10px;">place</span> 0.5 km</div>
+                                </div>
+                            </div>
+                            <div class="food-card">
+                                <div class="food-img">
+                                    <span class="emoji">🥦</span>
+                                    <span class="discount-badge">-50%</span>
+                                </div>
+                                <div class="food-info">
+                                    <div class="food-name">Veggie Box</div>
+                                    <div class="food-vendor">Green Farmers</div>
+                                    <div class="food-price"><span class="current">₱70</span><span class="original">₱140</span></div>
+                                    <div class="food-meta"><span class="material-icons-outlined" style="font-size:10px;">place</span> 0.7 km</div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Expiring Soon -->
+                        <div class="section-title-row">
+                            <h3>Expiring Soon</h3>
+                            <span class="see-all">See all</span>
+                        </div>
+                        <div class="h-scroll">
+                            <div class="food-card">
+                                <div class="food-img">
+                                    <span class="emoji">🍇</span>
+                                    <span class="discount-badge">-35%</span>
+                                </div>
+                                <div class="food-info">
+                                    <div class="food-name">Fresh Fruits Box</div>
+                                    <div class="food-vendor">Farmer's Choice</div>
+                                    <div class="food-price"><span class="current">₱65</span><span class="original">₱100</span></div>
+                                </div>
+                            </div>
+                            <div class="food-card">
+                                <div class="food-img">
+                                    <span class="emoji">🍮</span>
+                                    <span class="discount-badge">-65%</span>
+                                </div>
+                                <div class="food-info">
+                                    <div class="food-name">Dessert Surprise</div>
+                                    <div class="food-vendor">Sweet Lane</div>
+                                    <div class="food-price"><span class="current">₱40</span><span class="original">₱115</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bottom-nav">
+                        <div class="nav-item active"><span class="material-icons-outlined">home</span>Home</div>
+                        <div class="nav-item"><span class="material-icons-outlined">explore</span>Discover</div>
+                        <div class="nav-item"><span class="material-icons-outlined">map</span>Pantry Map</div>
+                        <div class="nav-item"><span class="material-icons-outlined">receipt_long</span>Orders</div>
+                        <div class="nav-item"><span class="material-icons-outlined">person</span>Profile</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. SEARCH / FILTER SCREEN -->
+            <div class="phone-wrapper">
+                <div class="phone-label">Search & Filter</div>
+                <div class="phone-frame">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="icons">
+                            <span class="material-icons-outlined" style="font-size:14px">signal_cellular_alt</span>
+                            <span class="material-icons-outlined" style="font-size:14px">wifi</span>
+                            <span class="material-icons-outlined" style="font-size:14px">battery_full</span>
+                        </div>
+                    </div>
+                    <div class="screen-content" style="padding:10px 14px;">
+                        <!-- Search bar -->
+                        <div class="input-wrapper" style="margin-bottom:8px;">
+                            <span class="material-icons-outlined">search</span>
+                            <input class="input-field" placeholder="Search meals, bakeries, or donations..." id="search-input">
+                        </div>
+                        <!-- Filter chips -->
+                        <div class="filter-chips" style="margin-bottom:12px;">
+                            <div class="filter-chip">Distance <span class="material-icons-outlined">expand_more</span></div>
+                            <div class="filter-chip">Price <span class="material-icons-outlined">expand_more</span></div>
+                            <div class="filter-chip">Time <span class="material-icons-outlined">expand_more</span></div>
+                            <div class="filter-chip">Category <span class="material-icons-outlined">expand_more</span></div>
+                        </div>
+                        <!-- Results grid -->
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div class="food-card" style="width:100%;">
+                                <div class="food-img" style="height:90px;">
+                                    <span class="emoji" style="font-size:38px;">🍞</span>
+                                    <span class="discount-badge">-50%</span>
+                                </div>
+                                <div class="food-info">
+                                    <div class="food-name">Assorted Bread Box</div>
+                                    <div class="food-vendor">Sweet Crumbs</div>
+                                    <div class="food-price"><span class="current">₱75</span><span class="original">₱150</span></div>
+                                    <div class="food-meta"><span class="material-icons-outlined" style="font-size:10px;">place</span> 0.3 km · <span class="material-icons-outlined" style="font-size:10px;">schedule</span> 1h left</div>
+                                </div>
+                            </div>
+                            <div class="food-card" style="width:100%;">
+                                <div class="food-img" style="height:90px;">
+                                    <span class="emoji" style="font-size:38px;">🍗</span>
+                                    <span class="discount-badge">-40%</span>
+                                </div>
+                                <div class="food-info">
+                                    <div class="food-name">Chicken Meal Pack</div>
+                                    <div class="food-vendor">Kaye Bert's Kitchen</div>
+                                    <div class="food-price"><span class="current">₱60</span><span class="original">₱100</span></div>
+                                    <div class="food-meta"><span class="material-icons-outlined" style="font-size:10px;">place</span> 0.4 km · <span class="material-icons-outlined" style="font-size:10px;">schedule</span> 50h left</div>
+                                </div>
+                            </div>
+                            <div class="food-card" style="width:100%;">
+                                <div class="food-img" style="height:90px;">
+                                    <span class="emoji" style="font-size:38px;">🥗</span>
+                                    <span class="discount-badge">-35%</span>
+                                </div>
+                                <div class="food-info">
+                                    <div class="food-name">Fresh Fruits Box</div>
+                                    <div class="food-vendor">Farmer's Choice</div>
+                                    <div class="food-price"><span class="current">₱65</span><span class="original">₱100</span></div>
+                                    <div class="food-meta"><span class="material-icons-outlined" style="font-size:10px;">place</span> 0.5 km · <span class="material-icons-outlined" style="font-size:10px;">schedule</span> 2h left</div>
+                                </div>
+                            </div>
+                            <div class="food-card" style="width:100%;">
+                                <div class="food-img" style="height:90px;">
+                                    <span class="emoji" style="font-size:38px;">🍰</span>
+                                    <span class="discount-badge">-65%</span>
+                                </div>
+                                <div class="food-info">
+                                    <div class="food-name">Dessert Surprise</div>
+                                    <div class="food-vendor">Sweet Lane</div>
+                                    <div class="food-price"><span class="current">₱40</span><span class="original">₱115</span></div>
+                                    <div class="food-meta"><span class="material-icons-outlined" style="font-size:10px;">place</span> 0.6 km · <span class="material-icons-outlined" style="font-size:10px;">schedule</span> 1h left</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bottom-nav">
+                        <div class="nav-item"><span class="material-icons-outlined">home</span>Home</div>
+                        <div class="nav-item active"><span class="material-icons-outlined">explore</span>Discover</div>
+                        <div class="nav-item"><span class="material-icons-outlined">map</span>Pantry Map</div>
+                        <div class="nav-item"><span class="material-icons-outlined">receipt_long</span>Orders</div>
+                        <div class="nav-item"><span class="material-icons-outlined">person</span>Profile</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. MAP / NEARBY DEALS SCREEN -->
+            <div class="phone-wrapper">
+                <div class="phone-label">Pantry Map</div>
+                <div class="phone-frame">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="icons">
+                            <span class="material-icons-outlined" style="font-size:14px">signal_cellular_alt</span>
+                            <span class="material-icons-outlined" style="font-size:14px">wifi</span>
+                            <span class="material-icons-outlined" style="font-size:14px">battery_full</span>
+                        </div>
+                    </div>
+                    <div class="screen-content" style="padding:0;">
+                        <!-- Map -->
+                        <div class="map-placeholder">
+                            <!-- Map roads/decorative lines -->
+                            <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.3;" viewBox="0 0 280 220">
+                                <line x1="0" y1="110" x2="280" y2="110" stroke="#fff" stroke-width="3"/>
+                                <line x1="140" y1="0" x2="140" y2="220" stroke="#fff" stroke-width="2"/>
+                                <line x1="0" y1="60" x2="200" y2="60" stroke="#fff" stroke-width="1.5"/>
+                                <line x1="80" y1="0" x2="80" y2="160" stroke="#fff" stroke-width="1.5"/>
+                            </svg>
+                            <!-- Pins -->
+                            <div class="map-pin" style="top:40px;left:60px;">
+                                <span class="material-icons-round">location_on</span>
+                                <span class="pin-label">₱50</span>
+                            </div>
+                            <div class="map-pin" style="top:80px;left:170px;">
+                                <span class="material-icons-round">location_on</span>
+                                <span class="pin-label">₱60</span>
+                            </div>
+                            <div class="map-pin" style="top:130px;left:100px;">
+                                <span class="material-icons-round">location_on</span>
+                                <span class="pin-label">₱70</span>
+                            </div>
+                            <!-- Filter button -->
+                            <div style="position:absolute;top:10px;right:10px;width:32px;height:32px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);">
+                                <span class="material-icons-outlined" style="font-size:18px;color:var(--text-primary);">tune</span>
+                            </div>
+                        </div>
+                        <!-- Bottom sheet -->
+                        <div style="padding:12px 14px;">
+                            <div style="width:36px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 10px;"></div>
+                            <div style="font-size:14px;font-weight:800;margin-bottom:2px;">Nearby Deals</div>
+                            <div style="font-size:10px;color:var(--text-secondary);margin-bottom:10px;">Sorted by distance</div>
+                            <div class="nearby-item">
+                                <div class="nearby-img">🍞</div>
+                                <div class="nearby-info">
+                                    <div class="nearby-name">Bread Bundle</div>
+                                    <div class="nearby-detail">Ana's Bakery · 0.3 km</div>
+                                    <div style="display:flex;align-items:center;gap:4px;"><span class="nearby-price">₱80</span><span style="font-size:9px;color:var(--text-secondary);text-decoration:line-through;">₱100</span> <span style="font-size:8px;color:var(--text-secondary);margin-left:auto;">🕐 1h left</span></div>
+                                </div>
+                            </div>
+                            <div class="nearby-item">
+                                <div class="nearby-img">🍱</div>
+                                <div class="nearby-info">
+                                    <div class="nearby-name">Rice Meals Pack</div>
+                                    <div class="nearby-detail">Kaye Bert's Kitchen · 0.5 km</div>
+                                    <div style="display:flex;align-items:center;gap:4px;"><span class="nearby-price">₱50</span><span style="font-size:9px;color:var(--text-secondary);text-decoration:line-through;">₱100</span> <span style="font-size:8px;color:var(--text-secondary);margin-left:auto;">🕐 50h left</span></div>
+                                </div>
+                            </div>
+                            <div class="nearby-item">
+                                <div class="nearby-img">🥦</div>
+                                <div class="nearby-info">
+                                    <div class="nearby-name">Veggie Box</div>
+                                    <div class="nearby-detail">Green Farmers · 0.7 km</div>
+                                    <div style="display:flex;align-items:center;gap:4px;"><span class="nearby-price">₱70</span><span style="font-size:9px;color:var(--text-secondary);text-decoration:line-through;">₱140</span> <span class="status-tag on-the-way" style="margin-left:auto;">On the way</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bottom-nav">
+                        <div class="nav-item"><span class="material-icons-outlined">home</span>Home</div>
+                        <div class="nav-item"><span class="material-icons-outlined">explore</span>Discover</div>
+                        <div class="nav-item active"><span class="material-icons-outlined">map</span>Pantry Map</div>
+                        <div class="nav-item"><span class="material-icons-outlined">receipt_long</span>Orders</div>
+                        <div class="nav-item"><span class="material-icons-outlined">person</span>Profile</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. ORDERS SCREEN -->
+            <div class="phone-wrapper">
+                <div class="phone-label">Orders</div>
+                <div class="phone-frame">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="icons">
+                            <span class="material-icons-outlined" style="font-size:14px">signal_cellular_alt</span>
+                            <span class="material-icons-outlined" style="font-size:14px">wifi</span>
+                            <span class="material-icons-outlined" style="font-size:14px">battery_full</span>
+                        </div>
+                    </div>
+                    <div class="screen-content" style="padding:12px 14px;">
+                        <div style="font-size:18px;font-weight:800;margin-bottom:12px;">ORDERS</div>
+                        <div class="tabs">
+                            <div class="tab active">Active</div>
+                            <div class="tab">Completed</div>
+                            <div class="tab">Donations</div>
+                        </div>
+                        <!-- Order cards -->
+                        <div class="order-card">
+                            <div class="order-top">
+                                <span class="order-name">Bread Bundle</span>
+                                <span class="status-tag ready">Ready</span>
+                            </div>
+                            <div class="order-vendor">Ana's Bakery</div>
+                            <div style="font-size:9px;color:var(--text-secondary);">Pickup today · 5:30 PM</div>
+                            <div class="order-bottom">
+                                <span class="order-price">₱80</span>
+                                <button class="qr-btn" id="qr-btn-1">Show QR Code</button>
+                            </div>
+                        </div>
+                        <div class="order-card" style="border-left-color:var(--warning-orange);">
+                            <div class="order-top">
+                                <span class="order-name">Chicken Meal Pack</span>
+                                <span class="status-tag preparing">Preparing</span>
+                            </div>
+                            <div class="order-vendor">Kaye Bert's Kitchen</div>
+                            <div style="font-size:9px;color:var(--text-secondary);">Pickup today · 6:00 PM</div>
+                            <div class="order-bottom">
+                                <span class="order-price">₱60</span>
+                                <button class="qr-btn" id="qr-btn-2">Show QR Code</button>
+                            </div>
+                        </div>
+                        <div class="order-card" style="border-left-color:#1976D2;">
+                            <div class="order-top">
+                                <span class="order-name">Veggie Box</span>
+                                <span class="status-tag on-the-way">On the way</span>
+                            </div>
+                            <div class="order-vendor">Green Farmers</div>
+                            <div style="font-size:9px;color:var(--text-secondary);">Pickup today · 7:00 PM</div>
+                            <div class="order-bottom">
+                                <span class="order-price">₱70</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bottom-nav">
+                        <div class="nav-item"><span class="material-icons-outlined">home</span>Home</div>
+                        <div class="nav-item"><span class="material-icons-outlined">explore</span>Discover</div>
+                        <div class="nav-item"><span class="material-icons-outlined">map</span>Pantry Map</div>
+                        <div class="nav-item active"><span class="material-icons-outlined">receipt_long</span>Orders</div>
+                        <div class="nav-item"><span class="material-icons-outlined">person</span>Profile</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. PROFILE SCREEN -->
+            <div class="phone-wrapper">
+                <div class="phone-label">Profile</div>
+                <div class="phone-frame">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="icons">
+                            <span class="material-icons-outlined" style="font-size:14px">signal_cellular_alt</span>
+                            <span class="material-icons-outlined" style="font-size:14px">wifi</span>
+                            <span class="material-icons-outlined" style="font-size:14px">battery_full</span>
+                        </div>
+                    </div>
+                    <div class="screen-content" style="padding:14px;">
+                        <!-- Profile header -->
+                        <div style="text-align:center;margin-bottom:14px;">
+                            <div style="width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:linear-gradient(135deg,var(--fresh-leaf),var(--bayanihan-green-light));display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 4px 12px rgba(46,125,50,0.2);">👤</div>
+                            <div style="font-size:16px;font-weight:800;">John Doe</div>
+                            <div style="font-size:10px;color:var(--text-secondary);">john.doe@email.com</div>
+                        </div>
+                        <!-- Impact stats -->
+                        <div style="background:linear-gradient(135deg,var(--soft-mint),var(--card-background));border-radius:var(--radius-md);padding:12px;margin-bottom:14px;">
+                            <div style="font-size:11px;font-weight:700;text-align:center;margin-bottom:8px;color:var(--bayanihan-green-dark);">Your Impact</div>
+                            <div style="display:flex;justify-content:space-around;text-align:center;">
+                                <div><div style="font-size:18px;font-weight:800;color:var(--bayanihan-green);">24</div><div style="font-size:8px;color:var(--text-secondary);">Meals Saved</div></div>
+                                <div><div style="font-size:18px;font-weight:800;color:var(--bayanihan-green);">8 kg</div><div style="font-size:8px;color:var(--text-secondary);">Food Waste Reduced</div></div>
+                                <div><div style="font-size:18px;font-weight:800;color:var(--bayanihan-green);">5</div><div style="font-size:8px;color:var(--text-secondary);">Donations Made</div></div>
+                            </div>
+                        </div>
+                        <!-- Menu items -->
+                        <div style="background:#fff;border-radius:var(--radius-md);padding:4px 14px;box-shadow:var(--shadow-sm);">
+                            <div class="profile-menu-item"><span class="material-icons-outlined">person</span> Personal Info</div>
+                            <div class="profile-menu-item"><span class="material-icons-outlined">credit_card</span> Payment Methods</div>
+                            <div class="profile-menu-item"><span class="material-icons-outlined">store</span> Saved Vendors</div>
+                            <div class="profile-menu-item"><span class="material-icons-outlined">notifications</span> Notifications</div>
+                            <div class="profile-menu-item"><span class="material-icons-outlined">storefront</span> Switch to Vendor Mode <span class="status-tag new-tag" style="margin-left:auto;">New</span></div>
+                            <div class="profile-menu-item"><span class="material-icons-outlined">help_outline</span> Help & Support</div>
+                            <div class="profile-menu-item"><span class="material-icons-outlined">qr_code_2</span> Show QR Code</div>
+                            <div class="profile-menu-item logout"><span class="material-icons-outlined">logout</span> Log Out</div>
+                        </div>
+                    </div>
+                    <div class="bottom-nav">
+                        <div class="nav-item"><span class="material-icons-outlined">home</span>Home</div>
+                        <div class="nav-item"><span class="material-icons-outlined">explore</span>Discover</div>
+                        <div class="nav-item"><span class="material-icons-outlined">map</span>Pantry Map</div>
+                        <div class="nav-item"><span class="material-icons-outlined">receipt_long</span>Orders</div>
+                        <div class="nav-item active"><span class="material-icons-outlined">person</span>Profile</div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /consumer screens grid -->
+
+
+        <!-- ============================================================ -->
+        <!-- VENDOR APP SCREENS -->
+        <!-- ============================================================ -->
+        <div class="section-header">
+            <div class="section-badge">Vendor App Screens</div>
+            <div class="section-line"></div>
+        </div>
+
+        <div class="screens-grid" id="vendor-screens">
+
+            <!-- 1. VENDOR DASHBOARD -->
+            <div class="phone-wrapper">
+                <div class="phone-label">Dashboard</div>
+                <div class="phone-frame">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="icons">
+                            <span class="material-icons-outlined" style="font-size:14px">signal_cellular_alt</span>
+                            <span class="material-icons-outlined" style="font-size:14px">wifi</span>
+                            <span class="material-icons-outlined" style="font-size:14px">battery_full</span>
+                        </div>
+                    </div>
+                    <div class="screen-content" style="padding:0;">
+                        <div class="vendor-header">
+                            <div>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <span style="font-size:16px;font-weight:800;">≡</span>
+                                    <span class="greeting">Good morning,</span>
+                                    <span class="material-icons-outlined" style="font-size:16px;margin-left:auto;">more_horiz</span>
+                                </div>
+                                <div class="vendor-name">Ana's Bakery</div>
+                            </div>
+                            <div class="vendor-avatar">🍞</div>
+                        </div>
+                        <div style="padding:0 14px 12px;">
+                            <!-- Today's Impact -->
+                            <div class="impact-card" style="margin-bottom:14px;">
+                                <div class="impact-stat"><div class="value">₱1,250</div><div class="label">Earned</div></div>
+                                <div class="impact-stat"><div class="value">32</div><div class="label">Items Sold</div></div>
+                                <div class="impact-stat"><div class="value">10</div><div class="label">Donated</div></div>
+                            </div>
+                            <!-- Quick Actions -->
+                            <div class="section-title-row">
+                                <h3>Quick Actions</h3>
+                                <span class="see-all">See all</span>
+                            </div>
+                            <div class="quick-actions" style="margin-bottom:14px;">
+                                <div class="quick-action">
+                                    <div class="qa-icon"><span class="material-icons-outlined">add_circle</span></div>
+                                    <div class="qa-label">Add Listing</div>
+                                </div>
+                                <div class="quick-action">
+                                    <div class="qa-icon"><span class="material-icons-outlined">edit</span></div>
+                                    <div class="qa-label">Edit Inventory</div>
+                                </div>
+                                <div class="quick-action">
+                                    <div class="qa-icon"><span class="material-icons-outlined">timer</span></div>
+                                    <div class="qa-label">Mark Expiring</div>
+                                </div>
+                                <div class="quick-action">
+                                    <div class="qa-icon"><span class="material-icons-outlined">visibility</span></div>
+                                    <div class="qa-label">View Orders</div>
+                                </div>
+                            </div>
+                            <!-- Active Listings -->
+                            <div class="section-title-row">
+                                <h3>Active Listings</h3>
+                                <span class="see-all">See all</span>
+                            </div>
+                            <div class="listing-card">
+                                <div class="listing-img">🍞</div>
+                                <div class="listing-info">
+                                    <div class="listing-name">Bread Bundle</div>
+                                    <div class="listing-price"><span class="current">₱80</span><span class="original">₱100</span></div>
+                                </div>
+                                <div style="width:10px;height:10px;border-radius:50%;background:var(--success-green);flex-shrink:0;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bottom-nav">
+                        <div class="nav-item active"><span class="material-icons-outlined">dashboard</span>Dashboard</div>
+                        <div class="nav-item"><span class="material-icons-outlined">list_alt</span>Listings</div>
+                        <div class="nav-item"><span class="material-icons-outlined">receipt_long</span>Orders</div>
+                        <div class="nav-item"><span class="material-icons-outlined">insights</span>Insights</div>
+                        <div class="nav-item"><span class="material-icons-outlined">person</span>Profile</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. LISTINGS MANAGEMENT -->
+            <div class="phone-wrapper">
+                <div class="phone-label">Listings Management</div>
+                <div class="phone-frame">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="icons">
+                            <span class="material-icons-outlined" style="font-size:14px">signal_cellular_alt</span>
+                            <span class="material-icons-outlined" style="font-size:14px">wifi</span>
+                            <span class="material-icons-outlined" style="font-size:14px">battery_full</span>
+                        </div>
+                    </div>
+                    <div class="screen-content" style="padding:12px 14px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span class="material-icons-outlined" style="font-size:20px;">arrow_back</span>
+                                <span style="font-size:16px;font-weight:800;">LISTINGS MANAGEMENT</span>
+                            </div>
+                            <div style="display:flex;gap:8px;">
+                                <span class="material-icons-outlined" style="font-size:20px;">search</span>
+                                <span class="material-icons-outlined" style="font-size:20px;">more_horiz</span>
+                            </div>
+                        </div>
+                        <div class="tabs">
+                            <div class="tab active">All (6)</div>
+                            <div class="tab">Active (4)</div>
+                            <div class="tab">Sold Out (1)</div>
+                            <div class="tab">Expired (1)</div>
+                        </div>
+                        <div class="listing-card">
+                            <div class="listing-img">🍞</div>
+                            <div class="listing-info">
+                                <div class="listing-name">Bread Bundle</div>
+                                <div class="listing-price"><span class="current">₱80</span><span class="original">₱100</span></div>
+                                <div class="listing-detail">Pickup: 4:00 - 6:00 PM</div>
+                            </div>
+                            <div style="width:10px;height:10px;border-radius:50%;background:var(--success-green);flex-shrink:0;"></div>
+                        </div>
+                        <div class="listing-card">
+                            <div class="listing-img">🍰</div>
+                            <div class="listing-info">
+                                <div class="listing-name">Cake Slices Pack</div>
+                                <div class="listing-price"><span class="current">₱40</span><span class="original">₱100</span></div>
+                                <div class="listing-detail">Remaining: 3</div>
+                                <div class="listing-detail">Pickup: 1:00 - 5:00 PM</div>
+                            </div>
+                            <div style="width:10px;height:10px;border-radius:50%;background:var(--success-green);flex-shrink:0;"></div>
+                        </div>
+                        <div class="listing-card">
+                            <div class="listing-img">🥐</div>
+                            <div class="listing-info">
+                                <div class="listing-name">Ensaymada Pack</div>
+                                <div class="listing-price"><span class="current">₱75</span><span class="original">₱140</span></div>
+                                <div class="listing-detail">Remaining: 0</div>
+                            </div>
+                            <span class="status-tag sold-out" style="flex-shrink:0;">Sold out</span>
+                        </div>
+                        <div class="listing-card">
+                            <div class="listing-img">🧁</div>
+                            <div class="listing-info">
+                                <div class="listing-name">Muffin Box</div>
+                                <div class="listing-price"><span class="current">₱50</span><span class="original">₱100</span></div>
+                            </div>
+                            <span class="status-tag sold-out" style="flex-shrink:0;background:#FFEBEE;color:var(--error-red);">Sold out</span>
+                        </div>
+                    </div>
+                    <div class="bottom-nav">
+                        <div class="nav-item"><span class="material-icons-outlined">dashboard</span>Dashboard</div>
+                        <div class="nav-item active"><span class="material-icons-outlined">list_alt</span>Listings</div>
+                        <div class="nav-item"><span class="material-icons-outlined">receipt_long</span>Orders</div>
+                        <div class="nav-item"><span class="material-icons-outlined">insights</span>Insights</div>
+                        <div class="nav-item"><span class="material-icons-outlined">person</span>Profile</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. CREATE NEW LISTING -->
+            <div class="phone-wrapper">
+                <div class="phone-label">Create New Listing</div>
+                <div class="phone-frame">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="icons">
+                            <span class="material-icons-outlined" style="font-size:14px">signal_cellular_alt</span>
+                            <span class="material-icons-outlined" style="font-size:14px">wifi</span>
+                            <span class="material-icons-outlined" style="font-size:14px">battery_full</span>
+                        </div>
+                    </div>
+                    <div class="screen-content" style="padding:12px 14px;">
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+                            <span class="material-icons-outlined" style="font-size:20px;">arrow_back</span>
+                            <span style="font-size:16px;font-weight:800;">Create New Listing</span>
+                        </div>
+                        <!-- Image upload -->
+                        <div class="img-upload" id="upload-area">
+                            <span class="material-icons-outlined">add_photo_alternate</span>
+                            <span>Upload Photos</span>
+                        </div>
+                        <!-- Form -->
+                        <div class="form-group">
+                            <label class="form-label">Item Name</label>
+                            <input class="form-input" value="Bread Bundle" id="listing-name">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Original Price</label>
+                                <input class="form-input" value="₱200" id="listing-orig-price">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Discounted Price</label>
+                                <input class="form-input" value="₱80" id="listing-disc-price">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Quantity Available</label>
+                            <input class="form-input" value="10 packs" id="listing-qty">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pickup Time</label>
+                            <div style="display:flex;gap:8px;align-items:center;">
+                                <input class="form-input" value="4:00 PM" style="flex:1;" id="pickup-start">
+                                <span style="font-size:11px;color:var(--text-secondary);">to</span>
+                                <input class="form-input" value="Today · 6:00 PM" style="flex:1;" id="pickup-end">
+                            </div>
+                        </div>
+                        <div class="toggle-row" style="margin-top:8px;">
+                            <div class="toggle"></div>
+                            <span style="font-size:10px;color:var(--text-secondary);font-weight:600;">Donate instead of selling</span>
+                        </div>
+                        <div style="font-size:8px;color:var(--text-secondary);margin-bottom:12px;">List this item as a donation for shelters.</div>
+                        <button class="btn-primary" id="publish-btn">Publish Listing</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. VENDOR ORDERS -->
+            <div class="phone-wrapper">
+                <div class="phone-label">Orders (Vendor)</div>
+                <div class="phone-frame">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="icons">
+                            <span class="material-icons-outlined" style="font-size:14px">signal_cellular_alt</span>
+                            <span class="material-icons-outlined" style="font-size:14px">wifi</span>
+                            <span class="material-icons-outlined" style="font-size:14px">battery_full</span>
+                        </div>
+                    </div>
+                    <div class="screen-content" style="padding:12px 14px;">
+                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                            <span class="material-icons-outlined" style="font-size:20px;">arrow_back</span>
+                            <span style="font-size:16px;font-weight:800;">ORDERS (VENDOR)</span>
+                        </div>
+                        <div class="tabs">
+                            <div class="tab active">New (2)</div>
+                            <div class="tab">Preparing (1)</div>
+                            <div class="tab">Ready (3)</div>
+                            <div class="tab">Completed</div>
+                        </div>
+                        <div class="order-card">
+                            <div class="order-top">
+                                <span class="order-id">#ORD-0001</span>
+                                <span class="status-tag new-tag">New</span>
+                            </div>
+                            <div class="order-name">John D.</div>
+                            <div style="font-size:9px;color:var(--text-secondary);">Bread Bundle (1)</div>
+                            <div style="font-size:9px;color:var(--text-secondary);">Pickup: 5:30 PM</div>
+                            <div class="order-bottom">
+                                <span class="order-price">₱80</span>
+                            </div>
+                        </div>
+                        <div class="order-card" style="border-left-color:var(--warning-orange);">
+                            <div class="order-top">
+                                <span class="order-id">#ORD-0002</span>
+                                <span class="status-tag preparing">Preparing</span>
+                            </div>
+                            <div class="order-name">Maria S.</div>
+                            <div style="font-size:9px;color:var(--text-secondary);">Chicken Meal Pack (1)</div>
+                            <div style="font-size:9px;color:var(--text-secondary);">Pickup: 6:00 PM</div>
+                            <div class="order-bottom">
+                                <span class="order-price">₱60</span>
+                            </div>
+                        </div>
+                        <div class="order-card">
+                            <div class="order-top">
+                                <span class="order-id">#ORD-0003</span>
+                                <span class="status-tag new-tag">New</span>
+                            </div>
+                            <div class="order-name">Kevin R.</div>
+                            <div style="font-size:9px;color:var(--text-secondary);">Bread Bundle (2)</div>
+                            <div style="font-size:9px;color:var(--text-secondary);">Pickup: 6:30 PM</div>
+                            <div class="order-bottom">
+                                <span class="order-price">₱160</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bottom-nav">
+                        <div class="nav-item"><span class="material-icons-outlined">dashboard</span>Dashboard</div>
+                        <div class="nav-item"><span class="material-icons-outlined">list_alt</span>Listings</div>
+                        <div class="nav-item active"><span class="material-icons-outlined">receipt_long</span>Orders</div>
+                        <div class="nav-item"><span class="material-icons-outlined">insights</span>Insights</div>
+                        <div class="nav-item"><span class="material-icons-outlined">person</span>Profile</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. INSIGHTS -->
+            <div class="phone-wrapper">
+                <div class="phone-label">Insights</div>
+                <div class="phone-frame">
+                    <div class="status-bar">
+                        <span class="time">9:41</span>
+                        <div class="icons">
+                            <span class="material-icons-outlined" style="font-size:14px">signal_cellular_alt</span>
+                            <span class="material-icons-outlined" style="font-size:14px">wifi</span>
+                            <span class="material-icons-outlined" style="font-size:14px">battery_full</span>
+                        </div>
+                    </div>
+                    <div class="screen-content" style="padding:12px 14px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span class="material-icons-outlined" style="font-size:20px;">insights</span>
+                                <span style="font-size:16px;font-weight:800;">INSIGHTS</span>
+                            </div>
+                            <span style="font-size:10px;color:var(--text-secondary);font-weight:600;">This Week ▾</span>
+                        </div>
+                        <!-- Overview label -->
+                        <div style="font-size:11px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;">Overview</div>
+                        <!-- Stats -->
+                        <div class="insight-stats-row">
+                            <div class="insight-stat">
+                                <div class="stat-value">₱5,680</div>
+                                <div class="stat-label">Total Earned</div>
+                            </div>
+                            <div class="insight-stat">
+                                <div class="stat-value">142</div>
+                                <div class="stat-label">Items Sold</div>
+                            </div>
+                            <div class="insight-stat">
+                                <div class="stat-value">28</div>
+                                <div class="stat-label">Donated</div>
+                            </div>
+                        </div>
+                        <!-- Chart -->
+                        <div style="font-size:11px;font-weight:700;margin-bottom:8px;">Sales Over Time</div>
+                        <div class="chart-area" style="margin-bottom:14px;">
+                            <div class="chart-line">
+                                <svg viewBox="0 0 240 60" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#2E7D32" stop-opacity="0.3"/>
+                                            <stop offset="100%" stop-color="#2E7D32" stop-opacity="0.02"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M0,50 Q30,45 60,35 T120,20 T180,25 T240,10" stroke="#2E7D32" stroke-width="2.5" fill="none"/>
+                                    <path d="M0,50 Q30,45 60,35 T120,20 T180,25 T240,10 L240,60 L0,60 Z" fill="url(#chartGrad)"/>
+                                </svg>
+                            </div>
+                            <div style="position:absolute;bottom:4px;left:8px;right:8px;display:flex;justify-content:space-between;font-size:8px;color:var(--text-secondary);">
+                                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                            </div>
+                        </div>
+                        <!-- Top Selling Items -->
+                        <div style="font-size:11px;font-weight:700;margin-bottom:8px;">Top Selling Items</div>
+                        <div style="background:#fff;border-radius:var(--radius-md);padding:6px 12px;box-shadow:var(--shadow-sm);">
+                            <div class="top-item">
+                                <div class="top-rank">1</div>
+                                <div class="top-name">Bread Bundle</div>
+                                <div class="top-count">56</div>
+                            </div>
+                            <div class="top-item">
+                                <div class="top-rank">2</div>
+                                <div class="top-name">Cake Slices Pack</div>
+                                <div class="top-count">32</div>
+                            </div>
+                            <div class="top-item">
+                                <div class="top-rank">3</div>
+                                <div class="top-name">Ensaymada Pack</div>
+                                <div class="top-count">28</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bottom-nav">
+                        <div class="nav-item"><span class="material-icons-outlined">dashboard</span>Dashboard</div>
+                        <div class="nav-item"><span class="material-icons-outlined">list_alt</span>Listings</div>
+                        <div class="nav-item"><span class="material-icons-outlined">receipt_long</span>Orders</div>
+                        <div class="nav-item active"><span class="material-icons-outlined">insights</span>Insights</div>
+                        <div class="nav-item"><span class="material-icons-outlined">person</span>Profile</div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /vendor screens grid -->
+
+
+        <!-- ============================================================ -->
+        <!-- DESIGN SYSTEM -->
+        <!-- ============================================================ -->
+        <div class="section-header">
+            <div class="section-badge">Design System</div>
+            <div class="section-line"></div>
+        </div>
+
+        <div class="design-system-grid" id="design-system">
+
+            <!-- COLORS -->
+            <div class="ds-panel">
+                <h3>Colors</h3>
+                <div class="color-grid">
+                    <div class="color-swatch"><div class="swatch" style="background:#2E7D32;"></div><div class="swatch-name">Bayanihan Green</div><div class="swatch-hex">#2E7D32</div></div>
+                    <div class="color-swatch"><div class="swatch" style="background:#1B5E20;"></div><div class="swatch-name">Green Dark</div><div class="swatch-hex">#1B5E20</div></div>
+                    <div class="color-swatch"><div class="swatch" style="background:#81C784;"></div><div class="swatch-name">Green Light</div><div class="swatch-hex">#81C784</div></div>
+                    <div class="color-swatch"><div class="swatch" style="background:#A5D66D;"></div><div class="swatch-name">Fresh Leaf</div><div class="swatch-hex">#A5D66D</div></div>
+                    <div class="color-swatch"><div class="swatch" style="background:#E8F5E9;border:1px solid #ddd;"></div><div class="swatch-name">Soft Mint</div><div class="swatch-hex">#E8F5E9</div></div>
+                    <div class="color-swatch"><div class="swatch" style="background:#F9A825;"></div><div class="swatch-name">Food Orange</div><div class="swatch-hex">#F9A825</div></div>
+                    <div class="color-swatch"><div class="swatch" style="background:#FFD54F;"></div><div class="swatch-name">Food Yellow</div><div class="swatch-hex">#FFD54F</div></div>
+                    <div class="color-swatch"><div class="swatch" style="background:#4CAF50;"></div><div class="swatch-name">Success</div><div class="swatch-hex">#4CAF50</div></div>
+                    <div class="color-swatch"><div class="swatch" style="background:#FF9800;"></div><div class="swatch-name">Warning</div><div class="swatch-hex">#FF9800</div></div>
+                    <div class="color-swatch"><div class="swatch" style="background:#E53935;"></div><div class="swatch-name">Error</div><div class="swatch-hex">#E53935</div></div>
+                    <div class="color-swatch"><div class="swatch" style="background:#F1F8E9;border:1px solid #ddd;"></div><div class="swatch-name">Card BG</div><div class="swatch-hex">#F1F8E9</div></div>
+                    <div class="color-swatch"><div class="swatch" style="background:#F7F8F7;border:1px solid #ddd;"></div><div class="swatch-name">Surface Light</div><div class="swatch-hex">#F7F8F7</div></div>
+                </div>
+            </div>
+
+            <!-- TYPOGRAPHY -->
+            <div class="ds-panel">
+                <h3>Typography</h3>
+                <div class="typo-row">
+                    <span class="typo-label">Heading 1</span>
+                    <span style="font-size:28px;font-weight:900;color:var(--text-primary);">Aa</span>
+                </div>
+                <div class="typo-row">
+                    <span class="typo-label">Heading 2</span>
+                    <span style="font-size:22px;font-weight:800;color:var(--text-primary);">Aa</span>
+                </div>
+                <div class="typo-row">
+                    <span class="typo-label">Body 1</span>
+                    <span style="font-size:16px;font-weight:400;color:var(--text-primary);">Aa</span>
+                </div>
+                <div class="typo-row">
+                    <span class="typo-label">Body 2</span>
+                    <span style="font-size:14px;font-weight:400;color:var(--text-secondary);">Aa</span>
+                </div>
+                <div class="typo-row">
+                    <span class="typo-label">Caption</span>
+                    <span style="font-size:11px;font-weight:500;color:var(--text-secondary);">Aa</span>
+                </div>
+                <div style="margin-top:12px;padding:12px;background:var(--surface-light);border-radius:var(--radius-sm);">
+                    <div style="font-size:10px;font-weight:700;color:var(--text-secondary);margin-bottom:4px;">FONT FAMILY</div>
+                    <div style="font-size:14px;font-weight:600;">Inter · System Default</div>
+                </div>
+            </div>
+
+            <!-- ICONS -->
+            <div class="ds-panel">
+                <h3>Icons</h3>
+                <div class="icon-grid">
+                    <div class="icon-item"><span class="material-icons-outlined">home</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">explore</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">map</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">receipt_long</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">person</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">search</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">location_on</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">notifications</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">store</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">add_circle</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">edit</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">timer</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">visibility</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">qr_code_2</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">insights</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">dashboard</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">credit_card</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">help_outline</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">logout</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">lock</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">favorite</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">share</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">storefront</span></div>
+                    <div class="icon-item"><span class="material-icons-outlined">list_alt</span></div>
+                </div>
+            </div>
+
+            <!-- COMPONENTS -->
+            <div class="ds-panel">
+                <h3>Components</h3>
+                <div class="component-grid">
+                    <div>
+                        <div style="font-size:10px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">BUTTONS</div>
+                        <div class="component-row">
+                            <button class="btn-primary" style="width:auto;padding:10px 28px;">Primary Button</button>
+                            <button class="btn-secondary" style="width:auto;padding:10px 28px;">Secondary Button</button>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size:10px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">CHIPS</div>
+                        <div class="component-row">
+                            <span class="chip active">Active Chip</span>
+                            <span class="chip">Default Chip</span>
+                            <span class="chip-category"><span style="font-size:14px;">🍞</span> Bakery</span>
+                            <span class="chip-category"><span style="font-size:14px;">🍲</span> Meals</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size:10px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">STATUS TAGS</div>
+                        <div class="component-row">
+                            <span class="status-tag ready">Ready</span>
+                            <span class="status-tag preparing">Preparing</span>
+                            <span class="status-tag on-the-way">On the way</span>
+                            <span class="status-tag new-tag">New</span>
+                            <span class="status-tag sold-out">Sold out</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size:10px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">INPUT FIELDS</div>
+                        <div class="input-wrapper">
+                            <span class="material-icons-outlined">search</span>
+                            <input class="input-field" placeholder="Search meals, bakeries..." id="ds-search-input">
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size:10px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">CARDS</div>
+                        <div style="display:flex;gap:10px;">
+                            <div class="food-card">
+                                <div class="food-img"><span class="emoji">🍞</span><span class="discount-badge">-50%</span></div>
+                                <div class="food-info">
+                                    <div class="food-name">Sample Card</div>
+                                    <div class="food-vendor">Vendor Name</div>
+                                    <div class="food-price"><span class="current">₱50</span><span class="original">₱100</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /design system grid -->
+
+        <!-- Footer -->
+        <div style="text-align:center;margin-top:60px;padding:24px;color:var(--text-secondary);font-size:12px;font-weight:500;">
+            <div style="font-size:16px;font-weight:800;background:linear-gradient(135deg,var(--gradient-green-start),var(--gradient-green-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;">BAYANIHAN PANTRY</div>
+            <div>Design System & Screens — v1.0</div>
+            <div style="margin-top:4px;">Built with 💚 for the community</div>
+        </div>
+
+    </div><!-- /page-container -->
+
+</body>
+</html>
