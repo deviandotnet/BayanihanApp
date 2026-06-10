@@ -1,47 +1,92 @@
 package com.example.bayanihanapp
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalContext
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.bayanihanapp.data.repository.AuthRepositoryImpl
+import com.example.bayanihanapp.di.SupabaseModule
+import com.example.bayanihanapp.presentation.LoginScreen
+import com.example.bayanihanapp.presentation.register.RegisterEvent
+import com.example.bayanihanapp.presentation.register.RegisterScreen
+import com.example.bayanihanapp.presentation.register.RegisterViewModel
 import com.example.bayanihanapp.ui.theme.BayanihanAppTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        // Wire dependencies (manual DI — replace with Koin/Hilt later)
+        val authRepository = AuthRepositoryImpl(SupabaseModule.supabaseClient)
+        val registerViewModel = RegisterViewModel(authRepository)
+
         setContent {
             BayanihanAppTheme {
+                val navController = rememberNavController()
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
+                    NavHost(
+                        navController = navController,
+                        startDestination = "login",
                         modifier = Modifier.padding(innerPadding)
-                    )
+                    ) {
+                        composable("login") {
+                            LoginScreen(
+                                onNavigateToRegister = {
+                                    navController.navigate("register")
+                                }
+                            )
+                        }
+
+                        composable("register") {
+                            val state by registerViewModel.state.collectAsState()
+                            val context = LocalContext.current
+
+                            // Handle one-shot events
+                            LaunchedEffect(Unit) {
+                                registerViewModel.events.collect { event ->
+                                    when (event) {
+                                        is RegisterEvent.RegistrationSuccess -> {
+                                            Toast.makeText(
+                                                context,
+                                                "Account created successfully!",
+                                                Toast.LENGTH_LONG
+                                            ).show()
+                                            navController.popBackStack()
+                                        }
+                                        is RegisterEvent.RegistrationError -> {
+                                            Toast.makeText(
+                                                context,
+                                                event.message,
+                                                Toast.LENGTH_LONG
+                                            ).show()
+                                        }
+                                    }
+                                }
+                            }
+
+                            RegisterScreen(
+                                state = state,
+                                onAction = registerViewModel::onAction,
+                                onNavigateBack = { navController.popBackStack() }
+                            )
+                        }
+                    }
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    BayanihanAppTheme {
-        Greeting("Android")
     }
 }

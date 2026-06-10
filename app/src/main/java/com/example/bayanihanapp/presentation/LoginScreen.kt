@@ -58,7 +58,7 @@ import com.example.bayanihanapp.ui.theme.TextSecondary
 
 
 @Composable
-fun LoginScreen() {
+fun LoginScreen(onNavigateToRegister: () -> Unit = {}) {
 
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -263,8 +263,7 @@ fun LoginScreen() {
                     colors = ButtonDefaults.outlinedButtonColors(
                         containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
                     ),
-                    onClick = {
-                    }
+                    onClick = onNavigateToRegister
                 ) {
                     Text(
                         text = "Create Account",
