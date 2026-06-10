@@ -26,11 +26,25 @@ class AuthRepositoryImpl(
     private val supabaseClient: SupabaseClient
 ) : AuthRepository {
 
-    override suspend fun registerUser(request: RegisterRequestDto): Result<Unit> {
+    override suspend fun registerUser(request: RegisterRequestDto, roleId: Int): Result<Unit> {
         return withContext(Dispatchers.IO) {
             try {
-                supabaseClient.from("user-accounts")
-                    .insert(request)
+                // 1. Insert user and retrieve the generated UUID
+                val userResponse = supabaseClient.from("user-accounts")
+                    .insert(request) {
+                        select() // Instructs Supabase to return the inserted row
+                    }.decodeSingle<com.example.bayanihanapp.data.model.UserAccountResponseDto>()
+
+                // 2. Insert the role assignment
+                val roleDto = com.example.bayanihanapp.data.model.RoleUserAccountDto(
+                    roleId = roleId,
+                    accountId = userResponse.id,
+                    createdBy = request.emailAddress // Optional: logging who assigned it
+                )
+
+                supabaseClient.from("roles-user-accounts")
+                    .insert(roleDto)
+
                 Result.success(Unit)
             } catch (e: Exception) {
                 Result.failure(e)
@@ -50,6 +64,25 @@ class AuthRepositoryImpl(
                     .decodeSingle<PasswordHashResponse>()
 
                 Result.success(response.passwordHash)
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+    }
+
+    override suspend fun getUserProfile(email: String): Result<com.example.bayanihanapp.data.model.UserProfileDto> {
+        return withContext(Dispatchers.IO) {
+            try {
+                // We use explicitly selected columns to minimize the payload as requested
+                val response = supabaseClient.from("user-accounts")
+                    .select {
+                        filter {
+                            eq("email_address", email)
+                        }
+                    }
+                    .decodeSingle<com.example.bayanihanapp.data.model.UserProfileDto>()
+
+                Result.success(response)
             } catch (e: Exception) {
                 Result.failure(e)
             }

@@ -1,5 +1,6 @@
 package com.example.bayanihanapp.presentation.register
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,6 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +37,7 @@ import com.example.bayanihanapp.ui.theme.GradientGreenEnd
 import com.example.bayanihanapp.ui.theme.GradientGreenStart
 import com.example.bayanihanapp.ui.theme.TextSecondary
 import com.example.bayanihanapp.ui.theme.BayanihanAppTheme
+import com.example.bayanihanapp.domain.model.UserRole
 
 /**
  * Stateless Register screen composable.
@@ -50,6 +56,8 @@ fun RegisterScreen(
             .fillMaxSize()
             .background(Color.White)
     ) {
+
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -57,23 +65,29 @@ fun RegisterScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            // Top bar with back arrow
-            TopAppBar(
-                title = { },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                )
-            )
+            // Role Selection
+            var expanded by remember { mutableStateOf(false) }
 
-            // Logo
+            // Top bar with back arrow
+//            TopAppBar(
+//                title = { },
+//                navigationIcon = {
+//                    IconButton(onClick = onNavigateBack) {
+//                        Icon(
+//                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+//                            contentDescription = "Back"
+//                        )
+//                    }
+//                },
+//                colors = TopAppBarDefaults.topAppBarColors(
+//                    containerColor = Color.Transparent
+//                )
+//            )
+
+
+            Spacer(Modifier.height(80.dp))
+
+            //logo
             Image(
                 painter = painterResource(R.drawable.bayanihan_icon_cropped),
                 contentDescription = "Bayanihan Logo",
@@ -204,7 +218,42 @@ fun RegisterScreen(
                     }
                 )
 
-                Spacer(Modifier.height(8.dp))
+                ExposedDropdownMenuBox(
+                    expanded = expanded,
+                    onExpandedChange = { expanded = !expanded }
+                ) {
+                    OutlinedTextField(
+                        value = state.selectedRole.displayName,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Account Role") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .menuAnchor(),
+                        shape = RoundedCornerShape(16.dp),
+                        trailingIcon = {
+                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                        },
+                        colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+                    )
+
+                    ExposedDropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }
+                    ) {
+                        UserRole.entries.forEach { role ->
+                            DropdownMenuItem(
+                                text = { Text(role.displayName) },
+                                onClick = {
+                                    onAction(RegisterAction.UpdateRole(role))
+                                    expanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
 
                 // Register Button
                 Button(

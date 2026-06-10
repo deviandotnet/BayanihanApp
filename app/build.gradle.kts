@@ -82,5 +82,6 @@ dependencies {
     implementation("io.ktor:ktor-client-android:3.5.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("androidx.navigation:navigation-compose:2.9.0")
+    implementation("at.favre.lib:bcrypt:0.10.2")
 
 }

@@ -3,3 +3,6 @@
 This project has custom skills and guidelines located in the `specs/agents/skills/` directory.
 
 Before starting any task, please check the `specs/agents/skills/` directory and review the relevant skill files (like `SKILL.md`) that apply to your current task (such as UI guidelines, architecture rules, DI, testing conventions, etc.). Always follow the instructions defined in these skill files carefully.
+
+## General Coding Rules
+1. **Always Implement Previews:** For any Composable function you create or modify, you MUST always implement a `@Preview` composable function (e.g., `@Preview(showBackground = true)`) so the layout can be viewed in Android Studio without running the project.

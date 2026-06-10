@@ -1,5 +1,7 @@
 package com.example.bayanihanapp.presentation.register
 
+import com.example.bayanihanapp.domain.model.UserRole
+
 /**
  * MVI State for the Register screen.
  */
@@ -11,6 +13,7 @@ data class RegisterState(
     val phoneNumber: String = "",
     val isPasswordVisible: Boolean = false,
     val isRepeatPasswordVisible: Boolean = false,
+    val selectedRole: UserRole = UserRole.CONSUMER, // Default role
     val isLoading: Boolean = false,
 
     // Validation error messages (null = no error)
@@ -30,6 +33,7 @@ sealed interface RegisterAction {
     data class UpdatePassword(val value: String) : RegisterAction
     data class UpdateRepeatPassword(val value: String) : RegisterAction
     data class UpdatePhoneNumber(val value: String) : RegisterAction
+    data class UpdateRole(val role: UserRole) : RegisterAction
     data object TogglePasswordVisibility : RegisterAction
     data object ToggleRepeatPasswordVisibility : RegisterAction
     data object Submit : RegisterAction

@@ -1,37 +1,32 @@
 package com.example.bayanihanapp.core.util
 
-import java.security.MessageDigest
+import at.favre.lib.crypto.bcrypt.BCrypt
 
 /**
- * Utility object for password hashing operations.
- * Uses SHA-256 to produce a consistent, deterministic hash.
- *
- * Usage:
- *   val hashed = PasswordHasher.hash("myPlainPassword")
- *   val matches = PasswordHasher.verify("myPlainPassword", storedHash)
+ * Utility object for password verification using Bcrypt.
+ * Since the Supabase Postgres trigger handles hashing on the backend
+ * using the pgcrypto crypt() function (which generates bcrypt hashes),
+ * the Android app only needs to verify the plain input against the
+ * stored hash during login.
  */
 object PasswordHasher {
 
-    private const val ALGORITHM = "SHA-256"
-
     /**
-     * Hashes a plain-text password using SHA-256.
-     * @param plainPassword The raw password string.
-     * @return The hex-encoded SHA-256 hash.
-     */
-    fun hash(plainPassword: String): String {
-        val digest = MessageDigest.getInstance(ALGORITHM)
-        val hashBytes = digest.digest(plainPassword.toByteArray(Charsets.UTF_8))
-        return hashBytes.joinToString("") { "%02x".format(it) }
-    }
-
-    /**
-     * Verifies a plain-text password against a stored hash.
-     * @param plainPassword The raw password to check.
-     * @param storedHash The previously stored SHA-256 hash.
-     * @return true if the hash of [plainPassword] matches [storedHash].
+     * Verifies a plain-text password against a stored bcrypt hash.
+     * @param plainPassword The raw password typed by the user.
+     * @param storedHash The bcrypt hash stored in the database.
+     * @return true if the password matches the hash.
      */
     fun verify(plainPassword: String, storedHash: String): Boolean {
-        return hash(plainPassword) == storedHash
+        // Handle edge cases where stored hash might be null or improperly formatted
+        if (storedHash.isBlank() || plainPassword.isBlank()) return false
+        
+        return try {
+            val result = BCrypt.verifyer().verify(plainPassword.toCharArray(), storedHash.toByteArray())
+            result.verified
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
     }
 }

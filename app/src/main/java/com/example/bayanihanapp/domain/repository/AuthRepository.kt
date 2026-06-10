@@ -6,11 +6,16 @@ import com.example.bayanihanapp.data.model.RegisterRequestDto
  * Repository contract for authentication operations.
  */
 interface AuthRepository {
-    suspend fun registerUser(request: RegisterRequestDto): Result<Unit>
+    suspend fun registerUser(request: RegisterRequestDto, roleId: Int): Result<Unit>
 
     /**
      * Authenticates a user by email.
      * Returns the stored password hash on success, or failure if user not found.
      */
     suspend fun getStoredPasswordHash(email: String): Result<String>
+
+    /**
+     * Retrieves the minimal user profile data required for the Home Screen.
+     */
+    suspend fun getUserProfile(email: String): Result<com.example.bayanihanapp.data.model.UserProfileDto>
 }

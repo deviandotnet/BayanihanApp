@@ -53,6 +53,9 @@ class RegisterViewModel(
             is RegisterAction.ToggleRepeatPasswordVisibility -> {
                 _state.update { it.copy(isRepeatPasswordVisible = !it.isRepeatPasswordVisible) }
             }
+            is RegisterAction.UpdateRole -> {
+                _state.update { it.copy(selectedRole = action.role) }
+            }
             is RegisterAction.Submit -> submitRegistration()
         }
     }
@@ -109,16 +112,19 @@ class RegisterViewModel(
             val dto = RegisterRequestDto(
                 fullName = current.fullName.trim(),
                 emailAddress = current.email.trim(),
-                passwordHash = PasswordHasher.hash(current.password),
+                passwordHash = current.password.trim(), //PasswordHasher.hash(current.password),
                 phoneNumber = current.phoneNumber.toLong(),
                 isActive = true,
                 createdBy = current.email.trim()
             )
 
-            authRepository.registerUser(dto)
+            authRepository.registerUser(dto, current.selectedRole.id)
                 .onSuccess {
                     _state.update { it.copy(isLoading = false) }
                     _events.send(RegisterEvent.RegistrationSuccess)
+
+
+                    _state.update { RegisterState() }
                 }
                 .onFailure { error ->
                     _state.update { it.copy(isLoading = false) }
