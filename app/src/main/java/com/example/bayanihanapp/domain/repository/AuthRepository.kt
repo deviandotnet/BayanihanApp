@@ -7,4 +7,10 @@ import com.example.bayanihanapp.data.model.RegisterRequestDto
  */
 interface AuthRepository {
     suspend fun registerUser(request: RegisterRequestDto): Result<Unit>
+
+    /**
+     * Authenticates a user by email.
+     * Returns the stored password hash on success, or failure if user not found.
+     */
+    suspend fun getStoredPasswordHash(email: String): Result<String>
 }

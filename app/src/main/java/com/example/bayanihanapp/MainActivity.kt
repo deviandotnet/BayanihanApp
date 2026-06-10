@@ -19,6 +19,8 @@ import androidx.navigation.compose.rememberNavController
 import com.example.bayanihanapp.data.repository.AuthRepositoryImpl
 import com.example.bayanihanapp.di.SupabaseModule
 import com.example.bayanihanapp.presentation.LoginScreen
+import com.example.bayanihanapp.presentation.login.LoginEvent
+import com.example.bayanihanapp.presentation.login.LoginViewModel
 import com.example.bayanihanapp.presentation.register.RegisterEvent
 import com.example.bayanihanapp.presentation.register.RegisterScreen
 import com.example.bayanihanapp.presentation.register.RegisterViewModel
@@ -31,6 +33,7 @@ class MainActivity : ComponentActivity() {
 
         // Wire dependencies (manual DI — replace with Koin/Hilt later)
         val authRepository = AuthRepositoryImpl(SupabaseModule.supabaseClient)
+        val loginViewModel = LoginViewModel(authRepository)
         val registerViewModel = RegisterViewModel(authRepository)
 
         setContent {
@@ -44,7 +47,35 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding)
                     ) {
                         composable("login") {
+                            val state by loginViewModel.state.collectAsState()
+                            val context = LocalContext.current
+
+                            // Handle login one-shot events
+                            LaunchedEffect(Unit) {
+                                loginViewModel.events.collect { event ->
+                                    when (event) {
+                                        is LoginEvent.LoginSuccess -> {
+                                            Toast.makeText(
+                                                context,
+                                                "Login successful!",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                            // TODO: Navigate to Home screen
+                                        }
+                                        is LoginEvent.LoginError -> {
+                                            Toast.makeText(
+                                                context,
+                                                event.message,
+                                                Toast.LENGTH_LONG
+                                            ).show()
+                                        }
+                                    }
+                                }
+                            }
+
                             LoginScreen(
+                                state = state,
+                                onAction = loginViewModel::onAction,
                                 onNavigateToRegister = {
                                     navController.navigate("register")
                                 }
@@ -55,7 +86,7 @@ class MainActivity : ComponentActivity() {
                             val state by registerViewModel.state.collectAsState()
                             val context = LocalContext.current
 
-                            // Handle one-shot events
+                            // Handle register one-shot events
                             LaunchedEffect(Unit) {
                                 registerViewModel.events.collect { event ->
                                     when (event) {

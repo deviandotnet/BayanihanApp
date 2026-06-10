@@ -4,6 +4,7 @@ import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.bayanihanapp.data.model.RegisterRequestDto
+import com.example.bayanihanapp.core.util.PasswordHasher
 import com.example.bayanihanapp.domain.repository.AuthRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -108,7 +109,7 @@ class RegisterViewModel(
             val dto = RegisterRequestDto(
                 fullName = current.fullName.trim(),
                 emailAddress = current.email.trim(),
-                passwordHash = current.password, // TODO: Hash password server-side or via Supabase Auth
+                passwordHash = PasswordHasher.hash(current.password),
                 phoneNumber = current.phoneNumber.toLong(),
                 isActive = true,
                 createdBy = current.email.trim()

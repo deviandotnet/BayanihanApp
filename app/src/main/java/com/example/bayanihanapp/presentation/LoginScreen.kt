@@ -2,14 +2,11 @@ package com.example.bayanihanapp.presentation
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,22 +20,17 @@ import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.RemoveRedEye
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -47,10 +39,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.bayanihanapp.R
+import com.example.bayanihanapp.presentation.login.LoginAction
+import com.example.bayanihanapp.presentation.login.LoginState
 import com.example.bayanihanapp.ui.theme.BayanihanAppTheme
 import com.example.bayanihanapp.ui.theme.GradientGreenEnd
 import com.example.bayanihanapp.ui.theme.GradientGreenStart
@@ -58,13 +54,11 @@ import com.example.bayanihanapp.ui.theme.TextSecondary
 
 
 @Composable
-fun LoginScreen(onNavigateToRegister: () -> Unit = {}) {
-
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var isPasswordVisible by remember { mutableStateOf(false) }
-    var rememberMe by remember { mutableStateOf(false) }
-
+fun LoginScreen(
+    state: LoginState,
+    onAction: (LoginAction) -> Unit,
+    onNavigateToRegister: () -> Unit = {},
+) {
 
     Box(modifier = Modifier
         .fillMaxSize()
@@ -129,14 +123,15 @@ fun LoginScreen(onNavigateToRegister: () -> Unit = {}) {
             ) {
 
                 OutlinedTextField(
-                    value = email,
-                    onValueChange = { newText ->
-                        email = newText
-                    },
+                    value = state.email,
+                    onValueChange = { onAction(LoginAction.UpdateEmail(it)) },
                     label = { Text("Email") },
                     modifier = Modifier
                         .fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
+                    singleLine = true,
+                    isError = state.emailError != null,
+                    supportingText = state.emailError?.let { { Text(it) } },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Outlined.Person,
@@ -148,25 +143,31 @@ fun LoginScreen(onNavigateToRegister: () -> Unit = {}) {
                 Spacer(Modifier.height(8.dp))
 
                 OutlinedTextField(
-                    value = password,
-                    onValueChange = { newText ->
-                        password = newText
-                    },
+                    value = state.password,
+                    onValueChange = { onAction(LoginAction.UpdatePassword(it)) },
                     label = { Text("Password") },
                     modifier = Modifier
                         .fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
+                    singleLine = true,
+                    isError = state.passwordError != null,
+                    supportingText = state.passwordError?.let { { Text(it) } },
+                    visualTransformation = if (state.isPasswordVisible)
+                        VisualTransformation.None else PasswordVisualTransformation(),
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Outlined.Lock,
-                            contentDescription = "Person Icon"
+                            contentDescription = "Lock Icon"
                         )
                     },
                     trailingIcon = {
-                        Icon(
-                            imageVector = Icons.Outlined.VisibilityOff,//RemoveRedEye
-                            contentDescription = "Person Icon"
-                        )
+                        IconButton(onClick = { onAction(LoginAction.TogglePasswordVisibility) }) {
+                            Icon(
+                                imageVector = if (state.isPasswordVisible)
+                                    Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
+                                contentDescription = "Toggle password visibility"
+                            )
+                        }
                     }
                 )
 
@@ -184,12 +185,12 @@ fun LoginScreen(onNavigateToRegister: () -> Unit = {}) {
 
                     ) {
                         IconToggleButton(
-                            checked = rememberMe,
-                            onCheckedChange = { rememberMe = it }
+                            checked = state.rememberMe,
+                            onCheckedChange = { onAction(LoginAction.ToggleRememberMe(it)) }
                         ) {
                             Icon(
                                 imageVector =
-                                    if (rememberMe)
+                                    if (state.rememberMe)
                                         Icons.Default.CheckBox
                                     else
                                         Icons.Default.CheckBoxOutlineBlank,
@@ -216,14 +217,21 @@ fun LoginScreen(onNavigateToRegister: () -> Unit = {}) {
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.outlinedButtonColors(
                         containerColor = MaterialTheme.colorScheme.primary),
-                    onClick = {
-                    }
+                    enabled = !state.isLoading,
+                    onClick = { onAction(LoginAction.Submit) }
                 ) {
-                    Text(
-                        text = "Login",
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-
+                    if (state.isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(
+                            text = "Login",
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
                 }
             }
 
@@ -292,7 +300,11 @@ fun LoginScreen(onNavigateToRegister: () -> Unit = {}) {
 @Composable
 fun LoginScreenPreview(){
     BayanihanAppTheme {
-        LoginScreen()
+        LoginScreen(
+            state = LoginState(),
+            onAction = {},
+            onNavigateToRegister = {}
+        )
     }
 
 }
