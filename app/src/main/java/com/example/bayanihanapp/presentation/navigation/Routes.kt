@@ -1,0 +1,25 @@
+package com.example.bayanihanapp.presentation.navigation
+
+import kotlinx.serialization.Serializable
+
+/**
+ * Type-safe navigation route objects following the android-navigation skill.
+ * Uses @Serializable route objects instead of raw string routes.
+ *
+ * Routes without parameters use `data object`.
+ * Routes with parameters use `data class`.
+ */
+
+// --- Auth Flow ---
+@Serializable data object LoginRoute
+@Serializable data object RegisterRoute
+
+// --- Main App Flow (Bottom Navigation Destinations) ---
+@Serializable data object HomeRoute
+@Serializable data object DiscoverRoute
+@Serializable data object PantryMapRoute
+@Serializable data object OrdersRoute
+@Serializable data object ProfileRoute
+
+// --- Inner Flows ---
+@Serializable data class DealDetailRoute(val dealId: String)

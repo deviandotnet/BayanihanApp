@@ -1,6 +1,5 @@
 package com.example.bayanihanapp.presentation.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -11,11 +10,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BrokenImage
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,19 +27,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.bayanihanapp.R
+import coil3.compose.SubcomposeAsyncImage
 import com.example.bayanihanapp.presentation.home.FoodDeal
+import com.example.bayanihanapp.ui.theme.BayanihanAppTheme
 import com.example.bayanihanapp.ui.theme.BayanihanGreen
 import com.example.bayanihanapp.ui.theme.ErrorRed
 import com.example.bayanihanapp.ui.theme.TextSecondary
 import com.example.bayanihanapp.ui.theme.WarningOrange
 
+/**
+ * A card component displaying a food deal with async image loading.
+ * Uses Coil's [SubcomposeAsyncImage] for loading images from URLs
+ * with built-in loading and error states.
+ *
+ * Title uses [TextOverflow.Ellipsis] with maxLines=1 to prevent
+ * layout disruption from long titles.
+ */
 @Composable
 fun FoodCard(
     deal: FoodDeal,
@@ -56,18 +69,57 @@ fun FoodCard(
                     .fillMaxWidth()
                     .height(100.dp)
             ) {
-                // Use a generic food placeholder image for now
-                Image(
-                    painter = painterResource(id = android.R.drawable.ic_menu_gallery),
+                // Async image loading via Coil
+                SubcomposeAsyncImage(
+                    model = deal.imageUrl,
                     contentDescription = deal.title,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().background(Color.LightGray)
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
+                    loading = {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color(0xFFF0F0F0)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(
+                                color = BayanihanGreen,
+                                modifier = Modifier.size(24.dp),
+                                strokeWidth = 2.dp
+                            )
+                        }
+                    },
+                    error = {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color(0xFFF0F0F0)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.BrokenImage,
+                                contentDescription = "Image failed to load",
+                                tint = TextSecondary,
+                                modifier = Modifier.size(32.dp)
+                            )
+                        }
+                    }
                 )
 
                 // Status Badge Overlay
-                val badgeColor = if (deal.isExpiringSoon) ErrorRed else if (deal.stockCount <= 2) WarningOrange else BayanihanGreen
-                val badgeText = if (deal.isExpiringSoon) "Expiring Soon" else "${deal.stockCount} left"
-                
+                val badgeColor = when {
+                    deal.isExpiringSoon -> ErrorRed
+                    deal.stockCount <= 2 -> WarningOrange
+                    else -> BayanihanGreen
+                }
+                val badgeText = when {
+                    deal.isExpiringSoon -> "Expiring Soon"
+                    deal.discountPercentage > 0 -> "${deal.discountPercentage.toInt()}% OFF"
+                    else -> "${deal.stockCount} left"
+                }
+
                 Box(
                     modifier = Modifier
                         .padding(8.dp)
@@ -86,6 +138,7 @@ fun FoodCard(
             }
 
             Column(modifier = Modifier.padding(8.dp)) {
+                // Title with ellipsis for long text
                 Text(
                     text = deal.title,
                     fontWeight = FontWeight.Bold,
@@ -93,30 +146,59 @@ fun FoodCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    text = deal.vendorName,
-                    color = TextSecondary,
-                    fontSize = 12.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+
+                // Description with ellipsis
+                if (deal.description.isNotBlank()) {
+                    Text(
+                        text = deal.description,
+                        color = TextSecondary,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(4.dp))
+
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "₱${deal.discountedPrice}",
+                        text = "₱${"%.2f".format(deal.discountedPrice)}",
                         color = BayanihanGreen,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "₱${deal.originalPrice}",
-                        color = TextSecondary,
-                        fontSize = 12.sp,
-                        textDecoration = TextDecoration.LineThrough
-                    )
+                    if (deal.discountPercentage > 0) {
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "₱${"%.2f".format(deal.originalPrice)}",
+                            color = TextSecondary,
+                            fontSize = 12.sp,
+                            textDecoration = TextDecoration.LineThrough
+                        )
+                    }
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun FoodCardPreview() {
+    BayanihanAppTheme {
+        FoodCard(
+            deal = FoodDeal(
+                id = "preview-1",
+                title = "Very Long Title That Should Be Truncated",
+                description = "Fresh surplus food from vendor",
+                originalPrice = 250.0,
+                discountedPrice = 125.0,
+                discountPercentage = 50.0,
+                stockCount = 5,
+                isExpiringSoon = false,
+                imageUrl = null
+            ),
+            onClick = {}
+        )
     }
 }

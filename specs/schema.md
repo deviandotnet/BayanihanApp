@@ -54,26 +54,27 @@ list of food that can be bought by consumer and listed by vendors
 
 ### Columns
 
-| Name | Type | Constraints |
-|------|------|-------------|
-| `id` | `uuid` | Primary |
-| `vendor_id` | `uuid` |  |
-| `category_id` | `int8` |  Nullable |
-| `title` | `text` |  Nullable |
-| `description` | `varchar` |  Nullable |
-| `picture_ref` | `varchar` |  Nullable |
-| `original_price` | `float8` |  Nullable |
-| `is_discounted` | `bool` |  Nullable |
-| `discount_percentage` | `float8` |  Nullable |
-| `quantity` | `int8` |  Nullable |
-| `longhitude` | `varchar` |  Nullable |
-| `latitude` | `varchar` |  Nullable |
-| `loc_summary` | `varchar` |  Nullable |
-| `created_by` | `varchar` |  Nullable |
-| `created_at` | `timestamp` |  Nullable |
-| `updated_by` | `varchar` |  Nullable |
-| `updated_at` | `timestamp` |  Nullable |
-| `is_active` | `bool` |  Nullable |
+| Name                  | Type          | Constraints |
+|-----------------------|---------------|-------------|
+| `id`                  | `uuid`        | Primary |
+| `vendor_id`           | `uuid`        |  |
+| `category_id`         | `int8`        |  Nullable |
+| `title`               | `text`        |  Nullable |
+| `description`         | `varchar`     |  Nullable |
+| `picture_ref`         | `varchar`     |  Nullable |
+| `original_price`      | `float8`      |  Nullable |
+| `is_discounted`       | `bool`        |  Nullable |
+| `discount_percentage` | `float8`      |  Nullable |
+| `quantity`            | `int8`        |  Nullable |
+| `longhitude`          | `varchar`     |  Nullable |
+| `latitude`            | `varchar`     |  Nullable |
+| `loc_summary`         | `varchar`     |  Nullable |
+| `created_by`          | `varchar`     |  Nullable |
+| `created_at`          | `timestamp`   |  Nullable |
+| `updated_by`          | `varchar`     |  Nullable |
+| `updated_at`          | `timestamp`   |  Nullable |
+| `is_active`           | `bool`        |  Nullable |
+| `expires_at`          | `timestamptz` |  Nullable |
 
 ## Table `orders`
 

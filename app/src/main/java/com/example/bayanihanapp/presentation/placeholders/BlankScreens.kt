@@ -8,6 +8,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.tooling.preview.Preview
+import com.example.bayanihanapp.ui.theme.BayanihanAppTheme
 import com.example.bayanihanapp.ui.theme.TextSecondary
 
 @Composable
@@ -22,5 +24,13 @@ fun BlankScreen(title: String) {
             fontWeight = FontWeight.Bold,
             color = TextSecondary
         )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun BlankScreenPreview() {
+    BayanihanAppTheme {
+        BlankScreen("Preview Screen")
     }
 }

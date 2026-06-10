@@ -21,15 +21,26 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.example.bayanihanapp.data.repository.AuthRepositoryImpl
+import com.example.bayanihanapp.data.repository.CategoryRepositoryImpl
+import com.example.bayanihanapp.data.repository.FoodListingRepositoryImpl
 import com.example.bayanihanapp.di.SupabaseModule
-import com.example.bayanihanapp.presentation.login.LoginScreen
 import com.example.bayanihanapp.presentation.components.BayanihanSnackbar
 import com.example.bayanihanapp.presentation.components.BottomNavBar
 import com.example.bayanihanapp.presentation.home.HomeScreen
 import com.example.bayanihanapp.presentation.home.HomeViewModel
 import com.example.bayanihanapp.presentation.login.LoginEvent
+import com.example.bayanihanapp.presentation.login.LoginScreen
 import com.example.bayanihanapp.presentation.login.LoginViewModel
+import com.example.bayanihanapp.presentation.navigation.DealDetailRoute
+import com.example.bayanihanapp.presentation.navigation.DiscoverRoute
+import com.example.bayanihanapp.presentation.navigation.HomeRoute
+import com.example.bayanihanapp.presentation.navigation.LoginRoute
+import com.example.bayanihanapp.presentation.navigation.OrdersRoute
+import com.example.bayanihanapp.presentation.navigation.PantryMapRoute
+import com.example.bayanihanapp.presentation.navigation.ProfileRoute
+import com.example.bayanihanapp.presentation.navigation.RegisterRoute
 import com.example.bayanihanapp.presentation.placeholders.BlankScreen
 import com.example.bayanihanapp.presentation.register.RegisterEvent
 import com.example.bayanihanapp.presentation.register.RegisterScreen
@@ -44,23 +55,29 @@ class MainActivity : ComponentActivity() {
 
         // Wire dependencies (manual DI — replace with Koin/Hilt later)
         val authRepository = AuthRepositoryImpl(SupabaseModule.supabaseClient)
+        val categoryRepository = CategoryRepositoryImpl(SupabaseModule.supabaseClient)
+        val foodListingRepository = FoodListingRepositoryImpl(SupabaseModule.supabaseClient)
         val loginViewModel = LoginViewModel(authRepository)
         val registerViewModel = RegisterViewModel(authRepository)
-        val homeViewModel = HomeViewModel(authRepository)
+        val homeViewModel = HomeViewModel(authRepository, categoryRepository, foodListingRepository)
 
         setContent {
             BayanihanAppTheme {
                 val navController = rememberNavController()
                 val snackbarHostState = remember { SnackbarHostState() }
-                
-                // Track current route to hide/show BottomNavBar
+
+                // Track current route for bottom bar visibility and selection
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = navBackStackEntry?.destination?.route
-                
-                // Show bottom bar everywhere except login and register screens
-                val showBottomBar = currentRoute != "login" && currentRoute != "register"
-                
-                // Store the logged-in email to pass to the Home screen without putting it in the route
+
+                // Auth routes where bottom bar should be hidden
+                val authRoutes = setOf(
+                    LoginRoute::class.qualifiedName,
+                    RegisterRoute::class.qualifiedName
+                )
+                val showBottomBar = currentRoute != null && currentRoute !in authRoutes
+
+                // Store the logged-in email to pass to the Home screen
                 var loggedInEmail by remember { mutableStateOf("") }
 
                 Scaffold(
@@ -76,8 +93,8 @@ class MainActivity : ComponentActivity() {
                                 currentRoute = currentRoute,
                                 onNavigate = { route ->
                                     navController.navigate(route) {
-                                        // Pop up to home to avoid building up a large stack and make it the base screen
-                                        popUpTo("home") {
+                                        // Pop up to HomeRoute to avoid building up a large back stack
+                                        popUpTo<HomeRoute> {
                                             saveState = true
                                         }
                                         // Avoid multiple copies of the same destination
@@ -92,10 +109,12 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     NavHost(
                         navController = navController,
-                        startDestination = "login",
+                        startDestination = LoginRoute,
                         modifier = Modifier.padding(innerPadding)
                     ) {
-                        composable("login") {
+                        // --- Auth Flow ---
+
+                        composable<LoginRoute> {
                             val state by loginViewModel.state.collectAsState()
 
                             // Handle login one-shot events
@@ -110,10 +129,10 @@ class MainActivity : ComponentActivity() {
                                                     duration = SnackbarDuration.Indefinite
                                                 )
                                             }
-                                            // Navigate to Home screen and clear backstack
+                                            // Navigate to Home screen and clear auth backstack
                                             loggedInEmail = state.email
-                                            navController.navigate("home") {
-                                                popUpTo("login") { inclusive = true }
+                                            navController.navigate(HomeRoute) {
+                                                popUpTo<LoginRoute> { inclusive = true }
                                             }
                                         }
                                         is LoginEvent.LoginError -> {
@@ -133,12 +152,12 @@ class MainActivity : ComponentActivity() {
                                 state = state,
                                 onAction = loginViewModel::onAction,
                                 onNavigateToRegister = {
-                                    navController.navigate("register")
+                                    navController.navigate(RegisterRoute)
                                 }
                             )
                         }
 
-                        composable("register") {
+                        composable<RegisterRoute> {
                             val state by registerViewModel.state.collectAsState()
 
                             // Handle register one-shot events
@@ -175,31 +194,63 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // --- Main App Flow ---
-                        
-                        composable("home") {
+                        // --- Main App Flow (Bottom Navigation Destinations) ---
+
+                        composable<HomeRoute> {
                             val state by homeViewModel.state.collectAsState()
 
                             HomeScreen(
                                 email = loggedInEmail,
                                 state = state,
                                 onAction = homeViewModel::onAction,
-                                onNavigateToSearch = { navController.navigate("search") },
-                                onNavigateToDealDetail = { id -> navController.navigate("deal_detail/$id") },
-                                onNavigateToSeeAllDeals = { navController.navigate("search") }, // Mapping see all to search
-                                onNavigateToSeeAllExpiring = { navController.navigate("search") }
+                                onNavigateToSearch = {
+                                    navController.navigate(DiscoverRoute) {
+                                        popUpTo<HomeRoute> { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                onNavigateToDealDetail = { id ->
+                                    navController.navigate(DealDetailRoute(dealId = id))
+                                },
+                                onNavigateToSeeAllDeals = {
+                                    navController.navigate(DiscoverRoute) {
+                                        popUpTo<HomeRoute> { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                onNavigateToSeeAllExpiring = {
+                                    navController.navigate(DiscoverRoute) {
+                                        popUpTo<HomeRoute> { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                }
                             )
                         }
 
-                        composable("map") { BlankScreen("Pantry Map Screen") }
-                        composable("orders") { BlankScreen("Orders Screen") }
-                        composable("profile") { BlankScreen("Profile Screen") }
-                        
-                        // --- Inner Placeholder Flows ---
-                        composable("search") { BlankScreen("Search & Discover Screen") }
-                        composable("deal_detail/{id}") { backStackEntry -> 
-                            val id = backStackEntry.arguments?.getString("id")
-                            BlankScreen("Deal Details for Item #$id") 
+                        composable<DiscoverRoute> {
+                            BlankScreen("Search & Discover Screen")
+                        }
+
+                        composable<PantryMapRoute> {
+                            BlankScreen("Pantry Map Screen")
+                        }
+
+                        composable<OrdersRoute> {
+                            BlankScreen("Orders Screen")
+                        }
+
+                        composable<ProfileRoute> {
+                            BlankScreen("Profile Screen")
+                        }
+
+                        // --- Inner Flows ---
+
+                        composable<DealDetailRoute> { backStackEntry ->
+                            val route: DealDetailRoute = backStackEntry.toRoute()
+                            BlankScreen("Deal Details for Item #${route.dealId}")
                         }
                     }
                 }

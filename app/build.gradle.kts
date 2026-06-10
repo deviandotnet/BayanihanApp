@@ -84,4 +84,8 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.9.0")
     implementation("at.favre.lib:bcrypt:0.10.2")
 
+    // Coil for async image loading from URLs
+    implementation("io.coil-kt.coil3:coil-compose:3.2.0")
+    implementation("io.coil-kt.coil3:coil-network-okhttp:3.2.0")
+
 }

@@ -6,3 +6,11 @@ Before starting any task, please check the `specs/agents/skills/` directory and 
 
 ## General Coding Rules
 1. **Always Implement Previews:** For any Composable function you create or modify, you MUST always implement a `@Preview` composable function (e.g., `@Preview(showBackground = true)`) so the layout can be viewed in Android Studio without running the project.
+2. **State Management:** Follow the patterns defined in `specs/agents/skills/android-state-management/SKILL.md`:
+   - Use `StateFlow` for UI state and `SharedFlow` for one-shot events. Never expose mutable flows publicly.
+   - Use `.update {}` for thread-safe atomic state mutations (not `.value = ...`).
+   - For each data-fetching section, maintain granular loading (`isSectionLoading`) and error (`sectionError: String?`) fields in the state class.
+   - Always handle all four UI states in Composables: loading, error, empty, and content.
+   - Use `viewModelScope.launch` for all async work. Never use `runBlocking` or raw `CoroutineScope`.
+   - Repository methods must return `Result<T>` with internal `try/catch`. Use `.onSuccess {}` / `.onFailure {}` in ViewModels.
+3. **Flow Usage:** Use `suspend fun` returning `Result<T>` for one-time data fetches. Reserve `Flow<T>` for continuous data streams only. Use `StateFlow` exclusively for screen state (not `LiveData`).

@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,24 +23,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BreakfastDining
+import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,16 +44,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.bayanihanapp.R
 import com.example.bayanihanapp.presentation.components.FoodCard
 import com.example.bayanihanapp.presentation.components.SectionHeader
-import com.example.bayanihanapp.presentation.register.RegisterAction
 import com.example.bayanihanapp.ui.theme.BayanihanAppTheme
 import com.example.bayanihanapp.ui.theme.BayanihanGreen
-import com.example.bayanihanapp.ui.theme.CardBackground
 import com.example.bayanihanapp.ui.theme.TextPrimary
 import com.example.bayanihanapp.ui.theme.TextSecondary
 
@@ -118,29 +111,13 @@ fun HomeScreen(
                 }
             }
 
-            Icon(imageVector = Icons.Outlined.Notifications,
+            Icon(
+                imageVector = Icons.Outlined.Notifications,
                 contentDescription = null,
                 tint = TextPrimary,
                 modifier = Modifier.size(30.dp)
             )
         }
-
-        // --- Search Bar (Mock) ---
-//        var query by remember { mutableStateOf("") }
-//        SearchBar(
-//            query = query,
-//            onQueryChange = { query = it },
-//            onSearch = { onNavigateToSearch() },
-//            active = false,
-//            onActiveChange = {},
-//            placeholder = { Text("Search for surplus food...") },
-//            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .padding(horizontal = 16.dp)
-//                .clickable { onNavigateToSearch() }, // Redirect to actual search screen when clicked
-//            content = {}
-//        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -180,10 +157,11 @@ fun HomeScreen(
                         onClick = { onNavigateToSearch() },
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.background),
+                            containerColor = MaterialTheme.colorScheme.background
+                        ),
                         modifier = Modifier.height(36.dp),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp)
-                    ){
+                    ) {
                         Text(
                             text = "Browse Now",
                             color = MaterialTheme.colorScheme.primary,
@@ -195,7 +173,7 @@ fun HomeScreen(
 
                 // Promo Image on the right side
                 Image(
-                    painter = painterResource(id = R.drawable.veggies_bag), 
+                    painter = painterResource(id = R.drawable.veggies_bag),
                     contentDescription = "Promo Image",
                     modifier = Modifier
                         .fillMaxHeight()
@@ -214,36 +192,83 @@ fun HomeScreen(
             modifier = Modifier.padding(horizontal = 16.dp)
         )
         Spacer(modifier = Modifier.height(8.dp))
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            items(state.categories) { category ->
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.clickable { onNavigateToSearch() }
+
+        when {
+            state.isCategoriesLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(100.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(CircleShape)
-                            .background(Color.White)
-                            .padding(16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        // Dummy Icon
-                        Icon(
-                            painter = painterResource(id = android.R.drawable.ic_menu_gallery),
-                            contentDescription = category.name,
-                            tint = BayanihanGreen
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = category.name,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
+                    CircularProgressIndicator(
+                        color = BayanihanGreen,
+                        modifier = Modifier.size(32.dp)
                     )
+                }
+            }
+            state.categoriesError != null -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(100.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = state.categoriesError,
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+            }
+            state.categories.isEmpty() -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(100.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "No categories available",
+                        color = TextSecondary,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+            else -> {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    items(state.categories) { category ->
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.clickable { onNavigateToSearch() }
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.White)
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = category.icon,
+                                    contentDescription = category.name,
+                                    tint = BayanihanGreen
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = category.name,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -256,15 +281,64 @@ fun HomeScreen(
             onSeeAllClick = onNavigateToSeeAllDeals,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            items(state.nearbyDeals) { deal ->
-                FoodCard(
-                    deal = deal,
-                    onClick = { onNavigateToDealDetail(deal.id) }
-                )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        when {
+            state.isDealsLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        color = BayanihanGreen,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+            }
+            state.dealsError != null -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = state.dealsError,
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+            }
+            state.nearbyDeals.isEmpty() -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "No nearby deals available",
+                        color = TextSecondary,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+            else -> {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    items(state.nearbyDeals) { deal ->
+                        FoodCard(
+                            deal = deal,
+                            onClick = { onNavigateToDealDetail(deal.id) }
+                        )
+                    }
+                }
             }
         }
 
@@ -276,18 +350,66 @@ fun HomeScreen(
             onSeeAllClick = onNavigateToSeeAllExpiring,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            items(state.expiringSoon) { deal ->
-                FoodCard(
-                    deal = deal,
-                    onClick = { onNavigateToDealDetail(deal.id) }
-                )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        when {
+            state.isExpiringSoonLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        color = BayanihanGreen,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+            }
+            state.expiringSoonError != null -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = state.expiringSoonError,
+                        color = MaterialTheme.colorScheme.error,
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+            }
+            state.expiringSoon.isEmpty() -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "No expiring items available",
+                        color = TextSecondary,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+            else -> {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    items(state.expiringSoon) { deal ->
+                        FoodCard(
+                            deal = deal,
+                            onClick = { onNavigateToDealDetail(deal.id) }
+                        )
+                    }
+                }
             }
         }
-        
     }
 }
 
@@ -298,15 +420,51 @@ fun HomeScreenPreview() {
         HomeScreen(
             email = "user@example.com",
             state = HomeState(
+                isLoading = false,
                 userName = "Juan",
                 greeting = "Good afternoon",
                 userLocation = "Quezon City, Philippines",
                 categories = listOf(
-                    CategoryInfo(1, "Meals", R.drawable.ic_launcher_foreground),
-                    CategoryInfo(2, "Breads", R.drawable.ic_launcher_foreground)
+                    CategoryInfo(1, "Bakery", Icons.Filled.BreakfastDining),
+                    CategoryInfo(2, "Farms", Icons.Filled.Eco),
+                    CategoryInfo(3, "Meals", Icons.Filled.Restaurant)
                 ),
                 nearbyDeals = listOf(
-                    FoodDeal("1", "Surplus Rice", "Aling Nena", 100.0, 50.0, 2, false)
+                    FoodDeal(
+                        id = "1",
+                        title = "Surplus Rice Meals",
+                        description = "Fresh from the kitchen",
+                        originalPrice = 100.0,
+                        discountedPrice = 50.0,
+                        discountPercentage = 50.0,
+                        stockCount = 5,
+                        isExpiringSoon = false,
+                        imageUrl = null
+                    ),
+                    FoodDeal(
+                        id = "2",
+                        title = "Assorted Bread Pack With Extra Long Name For Ellipsis",
+                        description = "Bakery surplus",
+                        originalPrice = 80.0,
+                        discountedPrice = 40.0,
+                        discountPercentage = 50.0,
+                        stockCount = 3,
+                        isExpiringSoon = false,
+                        imageUrl = null
+                    )
+                ),
+                expiringSoon = listOf(
+                    FoodDeal(
+                        id = "3",
+                        title = "Chicken Adobo",
+                        description = "Home-style recipe",
+                        originalPrice = 120.0,
+                        discountedPrice = 50.0,
+                        discountPercentage = 58.0,
+                        stockCount = 1,
+                        isExpiringSoon = true,
+                        imageUrl = null
+                    )
                 )
             ),
             onAction = {},

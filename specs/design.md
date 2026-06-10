@@ -122,3 +122,11 @@ Refer to `app/src/main/java/com/example/bayanihanapp/ui/theme/Color.kt`.
 2. **State Hoisting:** Keep UI components stateless where possible. Pass down state from the Screen-level Composable (which collects state from the ViewModel).
 3. **Theming:** Use `BayanihanAppTheme` wrapper. Reference colors via `MaterialTheme.colorScheme` or custom extended palette objects.
 4. **Modularity:** Reusable UI elements (like `FoodCard`, `StatusTag`, `SectionHeader`) must be extracted into their own Composable functions inside an `app/ui/components/` directory.
+5. **State Management & Flow Coroutines:** See `specs/agents/skills/android-state-management/SKILL.md` for full details. Key rules:
+   - **StateFlow** for UI state, **SharedFlow** for one-shot events. Never expose mutable flows.
+   - Use `.update {}` for atomic state mutations. Never use `.value = ...`.
+   - Maintain **per-section** loading/error fields (e.g., `isCategoriesLoading`, `categoriesError`) instead of a single global `isLoading`.
+   - Handle all four UI states in every data section: **loading**, **error**, **empty**, and **content**.
+   - Use `viewModelScope.launch` for all async work. Repositories wrap all calls in `try/catch` returning `Result<T>`.
+   - Use `suspend fun` for one-time fetches. Reserve `Flow<T>` for continuous data streams only.
+   - Collect `StateFlow` with `collectAsState()`. Collect `SharedFlow` events inside `LaunchedEffect(Unit)`.
