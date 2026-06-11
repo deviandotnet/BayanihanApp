@@ -87,4 +87,7 @@ dependencies {
     // Coil for async image loading from URLs
     implementation("io.coil-kt:coil-compose:2.6.0")
 
+    // Koin for dependency injection
+    implementation("io.insert-koin:koin-androidx-compose:4.0.4")
+
 }

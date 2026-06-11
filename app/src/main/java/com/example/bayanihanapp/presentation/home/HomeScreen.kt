@@ -91,7 +91,7 @@ fun HomeScreen(
             Column {
                 Text(
                     text = "${state.greeting}, ${state.userName}",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
 

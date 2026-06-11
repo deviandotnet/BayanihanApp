@@ -22,10 +22,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.example.bayanihanapp.data.repository.AuthRepositoryImpl
-import com.example.bayanihanapp.data.repository.CategoryRepositoryImpl
-import com.example.bayanihanapp.data.repository.FoodListingRepositoryImpl
-import com.example.bayanihanapp.di.SupabaseModule
 import com.example.bayanihanapp.presentation.components.BayanihanSnackbar
 import com.example.bayanihanapp.presentation.components.BottomNavBar
 import com.example.bayanihanapp.presentation.home.HomeScreen
@@ -47,19 +43,12 @@ import com.example.bayanihanapp.presentation.register.RegisterScreen
 import com.example.bayanihanapp.presentation.register.RegisterViewModel
 import com.example.bayanihanapp.ui.theme.BayanihanAppTheme
 import kotlinx.coroutines.withTimeoutOrNull
+import org.koin.androidx.compose.koinViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
-        // Wire dependencies (manual DI — replace with Koin/Hilt later)
-        val authRepository = AuthRepositoryImpl(SupabaseModule.supabaseClient)
-        val categoryRepository = CategoryRepositoryImpl(SupabaseModule.supabaseClient)
-        val foodListingRepository = FoodListingRepositoryImpl(SupabaseModule.supabaseClient)
-        val loginViewModel = LoginViewModel(authRepository)
-        val registerViewModel = RegisterViewModel(authRepository)
-        val homeViewModel = HomeViewModel(authRepository, categoryRepository, foodListingRepository)
 
         setContent {
             BayanihanAppTheme {
@@ -115,6 +104,7 @@ class MainActivity : ComponentActivity() {
                         // --- Auth Flow ---
 
                         composable<LoginRoute> {
+                            val loginViewModel: LoginViewModel = koinViewModel()
                             val state by loginViewModel.state.collectAsState()
 
                             // Handle login one-shot events
@@ -122,13 +112,6 @@ class MainActivity : ComponentActivity() {
                                 loginViewModel.events.collect { event ->
                                     when (event) {
                                         is LoginEvent.LoginSuccess -> {
-                                            withTimeoutOrNull(3000L) {
-                                                snackbarHostState.showSnackbar(
-                                                    message = "Login successful!",
-                                                    actionLabel = "Success",
-                                                    duration = SnackbarDuration.Indefinite
-                                                )
-                                            }
                                             // Navigate to Home screen and clear auth backstack
                                             loggedInEmail = state.email
                                             navController.navigate(HomeRoute) {
@@ -158,6 +141,7 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable<RegisterRoute> {
+                            val registerViewModel: RegisterViewModel = koinViewModel()
                             val state by registerViewModel.state.collectAsState()
 
                             // Handle register one-shot events
@@ -197,6 +181,7 @@ class MainActivity : ComponentActivity() {
                         // --- Main App Flow (Bottom Navigation Destinations) ---
 
                         composable<HomeRoute> {
+                            val homeViewModel: HomeViewModel = koinViewModel()
                             val state by homeViewModel.state.collectAsState()
 
                             HomeScreen(

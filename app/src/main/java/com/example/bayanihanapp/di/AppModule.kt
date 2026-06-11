@@ -1,0 +1,60 @@
+package com.example.bayanihanapp.di
+
+import com.example.bayanihanapp.BuildConfig
+import com.example.bayanihanapp.data.repository.AuthRepositoryImpl
+import com.example.bayanihanapp.data.repository.CategoryRepositoryImpl
+import com.example.bayanihanapp.data.repository.FoodListingRepositoryImpl
+import com.example.bayanihanapp.data.repository.TodoRepositoryImpl
+import com.example.bayanihanapp.domain.repository.AuthRepository
+import com.example.bayanihanapp.domain.repository.CategoryRepository
+import com.example.bayanihanapp.domain.repository.FoodListingRepository
+import com.example.bayanihanapp.domain.repository.TodoRepository
+import com.example.bayanihanapp.presentation.home.HomeViewModel
+import com.example.bayanihanapp.presentation.login.LoginViewModel
+import com.example.bayanihanapp.presentation.register.RegisterViewModel
+import com.example.bayanihanapp.presentation.todo.TodoListViewModel
+import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.postgrest.Postgrest
+import org.koin.core.module.dsl.bind
+import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.module
+
+/**
+ * Core module — provides the singleton SupabaseClient instance.
+ * Credentials are injected from BuildConfig (sourced from local.properties).
+ */
+val coreModule = module {
+    single<SupabaseClient> {
+        createSupabaseClient(
+            supabaseUrl = BuildConfig.SUPABASE_URL,
+            supabaseKey = BuildConfig.SUPABASE_KEY
+        ) {
+            install(Postgrest)
+        }
+    }
+}
+
+/**
+ * Data layer module — provides singleton repository implementations.
+ * Each implementation is bound to its domain interface using
+ * Koin's constructor-reference `singleOf` with `bind<Interface>()`.
+ */
+val dataModule = module {
+    singleOf(::AuthRepositoryImpl) { bind<AuthRepository>() }
+    singleOf(::CategoryRepositoryImpl) { bind<CategoryRepository>() }
+    singleOf(::FoodListingRepositoryImpl) { bind<FoodListingRepository>() }
+    singleOf(::TodoRepositoryImpl) { bind<TodoRepository>() }
+}
+
+/**
+ * Presentation layer module — provides ViewModel instances.
+ * Koin scopes these to their lifecycle automatically via `viewModelOf`.
+ */
+val presentationModule = module {
+    viewModelOf(::LoginViewModel)
+    viewModelOf(::RegisterViewModel)
+    viewModelOf(::HomeViewModel)
+    viewModelOf(::TodoListViewModel)
+}

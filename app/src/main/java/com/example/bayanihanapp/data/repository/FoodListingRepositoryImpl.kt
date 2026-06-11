@@ -1,5 +1,7 @@
 package com.example.bayanihanapp.data.repository
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import com.example.bayanihanapp.data.model.FoodListingResponseDto
 import com.example.bayanihanapp.domain.repository.FoodListingRepository
 import io.github.jan.supabase.SupabaseClient
@@ -43,6 +45,7 @@ class FoodListingRepositoryImpl(
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun getExpiringSoonListings(limit: Int, withinDays: Int): Result<List<FoodListingResponseDto>> {
         return withContext(Dispatchers.IO) {
             try {
