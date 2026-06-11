@@ -22,4 +22,12 @@ interface FoodListingRepository {
      * @return [Result] wrapping the list of [FoodListingResponseDto], or an error.
      */
     suspend fun getExpiringSoonListings(limit: Int, withinDays: Int): Result<List<FoodListingResponseDto>>
+    /**
+     * Searches and paginates through active food listings based on query and category.
+     * @param query Optional search term to filter by title.
+     * @param categoryId Optional category ID to filter by category.
+     * @param limit Number of items to fetch.
+     * @param offset Starting index for pagination.
+     */
+    suspend fun searchFoodListings(query: String?, categoryId: Int?, limit: Int, offset: Int): Result<List<FoodListingResponseDto>>
 }

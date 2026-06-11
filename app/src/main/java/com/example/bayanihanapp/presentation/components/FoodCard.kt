@@ -34,7 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
-import com.example.bayanihanapp.presentation.home.FoodDeal
+import com.example.bayanihanapp.presentation.model.FoodDeal
 import com.example.bayanihanapp.ui.theme.BayanihanAppTheme
 import com.example.bayanihanapp.ui.theme.BayanihanGreen
 import com.example.bayanihanapp.ui.theme.ErrorRed
@@ -108,32 +108,50 @@ fun FoodCard(
                     }
                 )
 
-                // Status Badge Overlay
-                val badgeColor = when {
-                    deal.isExpiringSoon -> ErrorRed
-                    deal.stockCount <= 2 -> WarningOrange
-                    else -> BayanihanGreen
-                }
-                val badgeText = when {
+                // Status Badge Overlay - Top Left (Expiry / Stock)
+                val expiryText = when {
+                    deal.isExpiringSoon && deal.expiresInString != null -> deal.expiresInString
                     deal.isExpiringSoon -> "Expiring Soon"
-                    deal.discountPercentage > 0 -> "${deal.discountPercentage.toInt()}% OFF"
-                    else -> "${deal.stockCount} left"
+                    deal.stockCount <= 2 -> "${deal.stockCount} left"
+                    else -> null
+                }
+                
+                if (expiryText != null) {
+                    val badgeColor = if (deal.isExpiringSoon) ErrorRed else WarningOrange
+                    Box(
+                        modifier = Modifier
+                            .padding(8.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(badgeColor.copy(alpha = 0.9f))
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                            .align(Alignment.TopStart)
+                    ) {
+                        Text(
+                            text = expiryText,
+                            color = Color.White,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
 
-                Box(
-                    modifier = Modifier
-                        .padding(8.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(badgeColor.copy(alpha = 0.9f))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                        .align(Alignment.TopStart)
-                ) {
-                    Text(
-                        text = badgeText,
-                        color = Color.White,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                // Status Badge Overlay - Top Right (Discount)
+                if (deal.discountPercentage > 0) {
+                    Box(
+                        modifier = Modifier
+                            .padding(8.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(BayanihanGreen.copy(alpha = 0.9f))
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                            .align(Alignment.TopEnd)
+                    ) {
+                        Text(
+                            text = "${deal.discountPercentage.toInt()}% OFF",
+                            color = Color.White,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
 
@@ -146,6 +164,16 @@ fun FoodCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                
+                if (!deal.vendorName.isNullOrBlank()) {
+                    Text(
+                        text = deal.vendorName,
+                        color = TextSecondary,
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
                 // Description with ellipsis
                 if (deal.description.isNotBlank()) {

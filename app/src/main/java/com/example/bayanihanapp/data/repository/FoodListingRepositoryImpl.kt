@@ -28,7 +28,7 @@ class FoodListingRepositoryImpl(
         return withContext(Dispatchers.IO) {
             try {
                 val listings = supabaseClient.from("food-listings")
-                    .select {
+                    .select(io.github.jan.supabase.postgrest.query.Columns.raw("*, roles-user-accounts(user-accounts(full_name))")) {
                         filter {
                             eq("is_active", true)
                         }
@@ -53,7 +53,7 @@ class FoodListingRepositoryImpl(
                 val futureDate = now.plus(withinDays.toLong(), java.time.temporal.ChronoUnit.DAYS)
 
                 val listings = supabaseClient.from("food-listings")
-                    .select {
+                    .select(io.github.jan.supabase.postgrest.query.Columns.raw("*, roles-user-accounts(user-accounts(full_name))")) {
                         filter {
                             eq("is_active", true)
                             gte("expires_at", now.toString())
@@ -66,6 +66,30 @@ class FoodListingRepositoryImpl(
                 val randomized = listings.shuffled().take(limit)
 
                 Result.success(randomized)
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+    }
+    override suspend fun searchFoodListings(query: String?, categoryId: Int?, limit: Int, offset: Int): Result<List<FoodListingResponseDto>> {
+        return withContext(Dispatchers.IO) {
+            try {
+                val listings = supabaseClient.from("food-listings")
+                    .select(io.github.jan.supabase.postgrest.query.Columns.raw("*, roles-user-accounts(user-accounts(full_name))")) {
+                        filter {
+                            eq("is_active", true)
+                            if (!query.isNullOrBlank()) {
+                                ilike("title", "%$query%")
+                            }
+                            if (categoryId != null) {
+                                eq("category_id", categoryId)
+                            }
+                        }
+                        range(offset.toLong(), (offset + limit - 1).toLong())
+                    }
+                    .decodeList<FoodListingResponseDto>()
+
+                Result.success(listings)
             } catch (e: Exception) {
                 Result.failure(e)
             }

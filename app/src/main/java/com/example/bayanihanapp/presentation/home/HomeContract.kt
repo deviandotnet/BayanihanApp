@@ -1,34 +1,7 @@
 package com.example.bayanihanapp.presentation.home
 
-import androidx.compose.ui.graphics.vector.ImageVector
-
-/**
- * UI model representing a food category for display in the Home screen.
- * Maps from [com.example.bayanihanapp.data.model.CategoryResponseDto].
- * Uses [ImageVector] for Material Icons instead of drawable resource IDs
- * to ensure preview compatibility and modern icon rendering.
- */
-data class CategoryInfo(
-    val id: Int,
-    val name: String,
-    val icon: ImageVector
-)
-
-/**
- * UI model representing a food deal for display in the Nearby Deals section.
- * Maps from [com.example.bayanihanapp.data.model.FoodListingResponseDto].
- */
-data class FoodDeal(
-    val id: String,
-    val title: String,
-    val description: String,
-    val originalPrice: Double,
-    val discountedPrice: Double,
-    val discountPercentage: Double,
-    val stockCount: Int,
-    val isExpiringSoon: Boolean,
-    val imageUrl: String? = null
-)
+import com.example.bayanihanapp.presentation.model.CategoryInfo
+import com.example.bayanihanapp.presentation.model.FoodDeal
 
 // --- MVI Components ---
 

@@ -51,5 +51,19 @@ data class FoodListingResponseDto(
     val expiresAt: String? = null,
 
     @SerialName("is_active")
-    val isActive: Boolean? = null
+    val isActive: Boolean? = null,
+
+    @SerialName("roles-user-accounts")
+    val roleUserAccount: FoodVendorJoinDto? = null
+)
+
+@Serializable
+data class FoodVendorJoinDto(
+    @SerialName("user-accounts")
+    val userAccount: VendorDto? = null
+)
+
+@Serializable
+data class VendorDto(
+    @SerialName("full_name") val fullName: String? = null
 )

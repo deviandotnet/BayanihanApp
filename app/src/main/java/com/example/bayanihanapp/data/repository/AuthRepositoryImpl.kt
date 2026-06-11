@@ -10,12 +10,14 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Internal DTO used only for fetching the password_hash column during login.
+ * Internal DTO used only for fetching the password_hash column and role during login.
  */
 @Serializable
-private data class PasswordHashResponse(
+private data class LoginResponseDto(
     @SerialName("password_hash")
-    val passwordHash: String
+    val passwordHash: String,
+    @SerialName("roles-user-accounts")
+    val rolesJoin: List<com.example.bayanihanapp.data.model.RoleUserAccountJoinDto> = emptyList()
 )
 
 /**
@@ -52,18 +54,21 @@ class AuthRepositoryImpl(
         }
     }
 
-    override suspend fun getStoredPasswordHash(email: String): Result<String> {
+    override suspend fun getStoredPasswordHash(email: String): Result<Pair<String, Int?>> {
         return withContext(Dispatchers.IO) {
             try {
                 val response = supabaseClient.from("user-accounts")
-                    .select {
+                    .select(io.github.jan.supabase.postgrest.query.Columns.raw("password_hash, roles-user-accounts(role_id, roles(role-name))")) {
                         filter {
                             eq("email_address", email)
                         }
                     }
-                    .decodeSingle<PasswordHashResponse>()
+                    .decodeSingle<LoginResponseDto>()
 
-                Result.success(response.passwordHash)
+                // Get the first assigned role ID if available
+                val roleId = response.rolesJoin.firstOrNull()?.roleId
+
+                Result.success(Pair(response.passwordHash, roleId))
             } catch (e: Exception) {
                 Result.failure(e)
             }

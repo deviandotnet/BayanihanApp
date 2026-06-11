@@ -245,7 +245,16 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable<DiscoverRoute> {
-                            BlankScreen("Search & Discover Screen")
+                            val discoverViewModel: com.example.bayanihanapp.presentation.discover.DiscoverViewModel = koinViewModel()
+                            val state by discoverViewModel.state.collectAsState()
+
+                            com.example.bayanihanapp.presentation.discover.DiscoverScreen(
+                                state = state,
+                                onAction = discoverViewModel::onAction,
+                                onNavigateToDealDetail = { id ->
+                                    navController.navigate(DealDetailRoute(dealId = id))
+                                }
+                            )
                         }
 
                         composable<PantryMapRoute> {

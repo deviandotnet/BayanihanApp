@@ -81,13 +81,11 @@ class LoginViewModel(
             _state.update { it.copy(isLoading = true) }
 
             authRepository.getStoredPasswordHash(current.email.trim())
-                .onSuccess { storedHash ->
+                .onSuccess { (storedHash, roleId) ->
                     val isValid = PasswordHasher.verify(current.password, storedHash)
 
                     if (isValid) {
-                        if (current.rememberMe) {
-                            sessionManager.saveSession(current.email.trim())
-                        }
+                        sessionManager.saveSession(current.email.trim(), current.rememberMe, roleId)
                         _state.update { it.copy(isLoading = false) }
                         _events.send(LoginEvent.LoginSuccess)
                     } else {

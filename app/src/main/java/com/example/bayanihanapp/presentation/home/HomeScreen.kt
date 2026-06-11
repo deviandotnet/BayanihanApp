@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.sp
 import com.example.bayanihanapp.R
 import com.example.bayanihanapp.presentation.components.FoodCard
 import com.example.bayanihanapp.presentation.components.SectionHeader
+import com.example.bayanihanapp.presentation.model.CategoryInfo
+import com.example.bayanihanapp.presentation.model.FoodDeal
 import com.example.bayanihanapp.ui.theme.BayanihanAppTheme
 import com.example.bayanihanapp.ui.theme.BayanihanGreen
 import com.example.bayanihanapp.ui.theme.TextPrimary

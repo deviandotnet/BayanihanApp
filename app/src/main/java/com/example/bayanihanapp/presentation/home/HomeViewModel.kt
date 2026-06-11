@@ -14,6 +14,8 @@ import com.example.bayanihanapp.data.model.FoodListingResponseDto
 import com.example.bayanihanapp.domain.repository.AuthRepository
 import com.example.bayanihanapp.domain.repository.CategoryRepository
 import com.example.bayanihanapp.domain.repository.FoodListingRepository
+import com.example.bayanihanapp.presentation.model.CategoryInfo
+import com.example.bayanihanapp.presentation.model.FoodDeal
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -184,6 +186,34 @@ class HomeViewModel(
             originalPrice
         }
         val stock = (dto.quantity ?: 0).toInt()
+        
+        var expiresInStr: String? = null
+        var isExpiring = stock <= 2
+        
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            try {
+                if (!dto.expiresAt.isNullOrBlank()) {
+                    val expiresInstant = java.time.Instant.parse(dto.expiresAt)
+                    val now = java.time.Instant.now()
+                    val duration = java.time.Duration.between(now, expiresInstant)
+                    
+                    if (duration.toMillis() > 0) {
+                        if (duration.toHours() > 48) {
+                            expiresInStr = "${duration.toDays()}d left"
+                        } else if (duration.toHours() > 0) {
+                            expiresInStr = "${duration.toHours()}h left"
+                            isExpiring = true
+                        } else {
+                            expiresInStr = "${duration.toMinutes()}m left"
+                            isExpiring = true
+                        }
+                    } else {
+                        expiresInStr = "Expired"
+                        isExpiring = true
+                    }
+                }
+            } catch (e: Exception) {}
+        }
 
         return FoodDeal(
             id = dto.id,
@@ -193,8 +223,10 @@ class HomeViewModel(
             discountedPrice = discountedPrice,
             discountPercentage = discountPct,
             stockCount = stock,
-            isExpiringSoon = stock <= 2,
-            imageUrl = dto.pictureRef
+            isExpiringSoon = isExpiring,
+            imageUrl = dto.pictureRef,
+            vendorName = dto.roleUserAccount?.userAccount?.fullName,
+            expiresInString = expiresInStr
         )
     }
 

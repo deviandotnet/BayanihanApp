@@ -13,6 +13,7 @@ import com.example.bayanihanapp.domain.repository.CategoryRepository
 import com.example.bayanihanapp.domain.repository.FoodListingRepository
 import com.example.bayanihanapp.domain.repository.TodoRepository
 import com.example.bayanihanapp.presentation.home.HomeViewModel
+import com.example.bayanihanapp.presentation.discover.DiscoverViewModel
 import com.example.bayanihanapp.presentation.login.LoginViewModel
 import com.example.bayanihanapp.presentation.profile.ProfileViewModel
 import com.example.bayanihanapp.presentation.register.RegisterViewModel
@@ -66,4 +67,5 @@ val presentationModule = module {
     viewModelOf(::HomeViewModel)
     viewModelOf(::TodoListViewModel)
     viewModelOf(::ProfileViewModel)
+    viewModelOf(::DiscoverViewModel)
 }

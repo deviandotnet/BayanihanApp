@@ -10,9 +10,9 @@ interface AuthRepository {
 
     /**
      * Authenticates a user by email.
-     * Returns the stored password hash on success, or failure if user not found.
+     * Returns the stored password hash and the role ID on success, or failure if user not found.
      */
-    suspend fun getStoredPasswordHash(email: String): Result<String>
+    suspend fun getStoredPasswordHash(email: String): Result<Pair<String, Int?>>
 
     /**
      * Retrieves the minimal user profile data required for the Home Screen.
