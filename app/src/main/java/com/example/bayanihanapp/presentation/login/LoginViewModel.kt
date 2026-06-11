@@ -4,6 +4,7 @@ import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.bayanihanapp.core.util.PasswordHasher
+import com.example.bayanihanapp.data.local.SessionManager
 import com.example.bayanihanapp.domain.repository.AuthRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +19,8 @@ import kotlinx.coroutines.launch
  * Hashes the input password and compares it with the stored hash from Supabase.
  */
 class LoginViewModel(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val sessionManager: SessionManager
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LoginState())
@@ -42,6 +44,14 @@ class LoginViewModel(
                 _state.update { it.copy(rememberMe = action.value) }
             }
             is LoginAction.Submit -> submitLogin()
+            is LoginAction.ContinueAsGuest -> continueAsGuest()
+        }
+    }
+
+    private fun continueAsGuest() {
+        sessionManager.saveGuestSession()
+        viewModelScope.launch {
+            _events.send(LoginEvent.GuestLoginSuccess)
         }
     }
 
@@ -75,6 +85,9 @@ class LoginViewModel(
                     val isValid = PasswordHasher.verify(current.password, storedHash)
 
                     if (isValid) {
+                        if (current.rememberMe) {
+                            sessionManager.saveSession(current.email.trim())
+                        }
                         _state.update { it.copy(isLoading = false) }
                         _events.send(LoginEvent.LoginSuccess)
                     } else {

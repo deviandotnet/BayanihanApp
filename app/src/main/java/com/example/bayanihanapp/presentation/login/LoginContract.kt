@@ -22,6 +22,7 @@ sealed interface LoginAction {
     data object TogglePasswordVisibility : LoginAction
     data class ToggleRememberMe(val value: Boolean) : LoginAction
     data object Submit : LoginAction
+    data object ContinueAsGuest : LoginAction
 }
 
 /**
@@ -30,4 +31,5 @@ sealed interface LoginAction {
 sealed interface LoginEvent {
     data object LoginSuccess : LoginEvent
     data class LoginError(val message: String) : LoginEvent
+    data object GuestLoginSuccess : LoginEvent
 }

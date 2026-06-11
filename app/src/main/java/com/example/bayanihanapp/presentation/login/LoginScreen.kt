@@ -221,7 +221,7 @@ fun LoginScreen(
                     if (state.isLoading) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp),
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onPrimary,
                             strokeWidth = 2.dp
                         )
                     } else {
@@ -254,8 +254,7 @@ fun LoginScreen(
                     modifier = Modifier.fillMaxWidth().height(50.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
                         containerColor = MaterialTheme.colorScheme.background),
-                    onClick = {
-                    }
+                    onClick = { onAction(LoginAction.ContinueAsGuest) }
                 ) {
                     Text(
                         text = "Continue as Guest",

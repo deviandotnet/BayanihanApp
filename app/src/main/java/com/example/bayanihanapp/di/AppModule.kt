@@ -1,6 +1,9 @@
 package com.example.bayanihanapp.di
 
 import com.example.bayanihanapp.BuildConfig
+import android.content.Context
+import android.content.SharedPreferences
+import com.example.bayanihanapp.data.local.SessionManager
 import com.example.bayanihanapp.data.repository.AuthRepositoryImpl
 import com.example.bayanihanapp.data.repository.CategoryRepositoryImpl
 import com.example.bayanihanapp.data.repository.FoodListingRepositoryImpl
@@ -11,6 +14,7 @@ import com.example.bayanihanapp.domain.repository.FoodListingRepository
 import com.example.bayanihanapp.domain.repository.TodoRepository
 import com.example.bayanihanapp.presentation.home.HomeViewModel
 import com.example.bayanihanapp.presentation.login.LoginViewModel
+import com.example.bayanihanapp.presentation.profile.ProfileViewModel
 import com.example.bayanihanapp.presentation.register.RegisterViewModel
 import com.example.bayanihanapp.presentation.todo.TodoListViewModel
 import io.github.jan.supabase.SupabaseClient
@@ -42,6 +46,10 @@ val coreModule = module {
  * Koin's constructor-reference `singleOf` with `bind<Interface>()`.
  */
 val dataModule = module {
+    single<SharedPreferences> {
+        get<Context>().getSharedPreferences("bayanihan_prefs", Context.MODE_PRIVATE)
+    }
+    single { SessionManager(get()) }
     singleOf(::AuthRepositoryImpl) { bind<AuthRepository>() }
     singleOf(::CategoryRepositoryImpl) { bind<CategoryRepository>() }
     singleOf(::FoodListingRepositoryImpl) { bind<FoodListingRepository>() }
@@ -57,4 +65,5 @@ val presentationModule = module {
     viewModelOf(::RegisterViewModel)
     viewModelOf(::HomeViewModel)
     viewModelOf(::TodoListViewModel)
+    viewModelOf(::ProfileViewModel)
 }

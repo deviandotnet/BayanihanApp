@@ -23,3 +23,10 @@ import kotlinx.serialization.Serializable
 
 // --- Inner Flows ---
 @Serializable data class DealDetailRoute(val dealId: String)
+@Serializable data object SettingsRoute
+@Serializable data object PaymentMethodsRoute
+@Serializable data object PersonalInfoRoute
+@Serializable data object SavedVendorsRoute
+@Serializable data object NotificationsRoute
+@Serializable data object HelpAndSupportRoute
+@Serializable data object QrCodeRoute

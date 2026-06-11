@@ -31,21 +31,35 @@ import com.example.bayanihanapp.presentation.login.LoginScreen
 import com.example.bayanihanapp.presentation.login.LoginViewModel
 import com.example.bayanihanapp.presentation.navigation.DealDetailRoute
 import com.example.bayanihanapp.presentation.navigation.DiscoverRoute
+import com.example.bayanihanapp.presentation.navigation.HelpAndSupportRoute
 import com.example.bayanihanapp.presentation.navigation.HomeRoute
 import com.example.bayanihanapp.presentation.navigation.LoginRoute
+import com.example.bayanihanapp.presentation.navigation.NotificationsRoute
 import com.example.bayanihanapp.presentation.navigation.OrdersRoute
 import com.example.bayanihanapp.presentation.navigation.PantryMapRoute
+import com.example.bayanihanapp.presentation.navigation.PaymentMethodsRoute
+import com.example.bayanihanapp.presentation.navigation.PersonalInfoRoute
 import com.example.bayanihanapp.presentation.navigation.ProfileRoute
+import com.example.bayanihanapp.presentation.navigation.QrCodeRoute
 import com.example.bayanihanapp.presentation.navigation.RegisterRoute
+import com.example.bayanihanapp.presentation.navigation.SavedVendorsRoute
+import com.example.bayanihanapp.presentation.navigation.SettingsRoute
 import com.example.bayanihanapp.presentation.placeholders.BlankScreen
+import com.example.bayanihanapp.presentation.profile.ProfileScreen
+import com.example.bayanihanapp.presentation.profile.ProfileViewModel
 import com.example.bayanihanapp.presentation.register.RegisterEvent
 import com.example.bayanihanapp.presentation.register.RegisterScreen
 import com.example.bayanihanapp.presentation.register.RegisterViewModel
 import com.example.bayanihanapp.ui.theme.BayanihanAppTheme
 import kotlinx.coroutines.withTimeoutOrNull
+import com.example.bayanihanapp.data.local.SessionManager
+import org.koin.android.ext.android.inject
 import org.koin.androidx.compose.koinViewModel
 
 class MainActivity : ComponentActivity() {
+
+    private val sessionManager: SessionManager by inject()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -59,12 +73,15 @@ class MainActivity : ComponentActivity() {
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = navBackStackEntry?.destination?.route
 
-                // Auth routes where bottom bar should be hidden
-                val authRoutes = setOf(
-                    LoginRoute::class.qualifiedName,
-                    RegisterRoute::class.qualifiedName
+                // Base routes where the bottom navigation bar should be visible
+                val baseRoutes = setOf(
+                    HomeRoute::class.qualifiedName,
+                    DiscoverRoute::class.qualifiedName,
+                    PantryMapRoute::class.qualifiedName,
+                    OrdersRoute::class.qualifiedName,
+                    ProfileRoute::class.qualifiedName
                 )
-                val showBottomBar = currentRoute != null && currentRoute !in authRoutes
+                val showBottomBar = currentRoute in baseRoutes
 
                 // Store the logged-in email to pass to the Home screen
                 var loggedInEmail by remember { mutableStateOf("") }
@@ -96,9 +113,15 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 ) { innerPadding ->
+                    val startDest = if (sessionManager.isLoggedIn() || sessionManager.isGuest()) {
+                        HomeRoute
+                    } else {
+                        LoginRoute
+                    }
+
                     NavHost(
                         navController = navController,
-                        startDestination = LoginRoute,
+                        startDestination = startDest,
                         modifier = Modifier.padding(innerPadding)
                     ) {
                         // --- Auth Flow ---
@@ -114,6 +137,12 @@ class MainActivity : ComponentActivity() {
                                         is LoginEvent.LoginSuccess -> {
                                             // Navigate to Home screen and clear auth backstack
                                             loggedInEmail = state.email
+                                            navController.navigate(HomeRoute) {
+                                                popUpTo<LoginRoute> { inclusive = true }
+                                            }
+                                        }
+                                        is LoginEvent.GuestLoginSuccess -> {
+                                            // Navigate to Home screen as guest
                                             navController.navigate(HomeRoute) {
                                                 popUpTo<LoginRoute> { inclusive = true }
                                             }
@@ -228,7 +257,36 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable<ProfileRoute> {
-                            BlankScreen("Profile Screen")
+                            val profileViewModel: ProfileViewModel = koinViewModel()
+                            val state by profileViewModel.state.collectAsState()
+                            
+                            LaunchedEffect(Unit) {
+                                profileViewModel.events.collect { event ->
+                                    when (event) {
+                                        is com.example.bayanihanapp.presentation.profile.ProfileEvent.LogoutSuccess -> {
+                                            loggedInEmail = ""
+                                            navController.navigate(LoginRoute) {
+                                                popUpTo(navController.graph.id) {
+                                                    inclusive = true
+                                                }
+                                            }
+                                        }
+                                        else -> {}
+                                    }
+                                }
+                            }
+
+                            ProfileScreen(
+                                state = state,
+                                onAction = profileViewModel::onAction,
+                                onNavigateToSettings = { navController.navigate(SettingsRoute) },
+                                onNavigateToPaymentMethods = { navController.navigate(PaymentMethodsRoute) },
+                                onNavigateToPersonalInfo = { navController.navigate(PersonalInfoRoute) },
+                                onNavigateToSavedVendors = { navController.navigate(SavedVendorsRoute) },
+                                onNavigateToNotifications = { navController.navigate(NotificationsRoute) },
+                                onNavigateToHelpAndSupport = { navController.navigate(HelpAndSupportRoute) },
+                                onNavigateToShowQrCode = { navController.navigate(QrCodeRoute) }
+                            )
                         }
 
                         // --- Inner Flows ---
@@ -236,6 +294,34 @@ class MainActivity : ComponentActivity() {
                         composable<DealDetailRoute> { backStackEntry ->
                             val route: DealDetailRoute = backStackEntry.toRoute()
                             BlankScreen("Deal Details for Item #${route.dealId}")
+                        }
+                        
+                        composable<SettingsRoute> {
+                            BlankScreen("Settings Screen")
+                        }
+                        
+                        composable<PaymentMethodsRoute> {
+                            BlankScreen("Payment Methods Screen")
+                        }
+                        
+                        composable<PersonalInfoRoute> {
+                            BlankScreen("Personal Info Screen")
+                        }
+                        
+                        composable<SavedVendorsRoute> {
+                            BlankScreen("Saved Vendors Screen")
+                        }
+                        
+                        composable<NotificationsRoute> {
+                            BlankScreen("Notifications Screen")
+                        }
+                        
+                        composable<HelpAndSupportRoute> {
+                            BlankScreen("Help and Support Screen")
+                        }
+                        
+                        composable<QrCodeRoute> {
+                            BlankScreen("QR Code Screen")
                         }
                     }
                 }
