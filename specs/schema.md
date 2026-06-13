@@ -8,7 +8,7 @@
 | `email_address` | `varchar` |  Unique |
 | `password_hash` | `varchar` |  |
 | `full_name` | `varchar` |  |
-| `created_at` | `timestamp` |  Nullable |
+| `created_at` | `timestamp` |  Nullable |~~~~
 | `created_by` | `varchar` |  Nullable |
 | `updated_at` | `timestamp` |  Nullable |
 | `updated_by` | `varchar` |  Nullable |
@@ -47,6 +47,7 @@ categories for food item
 | `updated_at` | `timestamp` |  Nullable |
 | `updated_by` | `varchar` |  Nullable |
 | `is_active` | `bool` |  |
+| `icon` | `varchar` |  Nullable |
 
 ## Table `food-listings`
 
@@ -54,27 +55,27 @@ list of food that can be bought by consumer and listed by vendors
 
 ### Columns
 
-| Name                  | Type          | Constraints |
-|-----------------------|---------------|-------------|
-| `id`                  | `uuid`        | Primary |
-| `vendor_id`           | `uuid`        |  |
-| `category_id`         | `int8`        |  Nullable |
-| `title`               | `text`        |  Nullable |
-| `description`         | `varchar`     |  Nullable |
-| `picture_ref`         | `varchar`     |  Nullable |
-| `original_price`      | `float8`      |  Nullable |
-| `is_discounted`       | `bool`        |  Nullable |
-| `discount_percentage` | `float8`      |  Nullable |
-| `quantity`            | `int8`        |  Nullable |
-| `longhitude`          | `varchar`     |  Nullable |
-| `latitude`            | `varchar`     |  Nullable |
-| `loc_summary`         | `varchar`     |  Nullable |
-| `created_by`          | `varchar`     |  Nullable |
-| `created_at`          | `timestamp`   |  Nullable |
-| `updated_by`          | `varchar`     |  Nullable |
-| `updated_at`          | `timestamp`   |  Nullable |
-| `is_active`           | `bool`        |  Nullable |
-| `expires_at`          | `timestamptz` |  Nullable |
+| Name | Type | Constraints |
+|------|------|-------------|
+| `id` | `uuid` | Primary |
+| `vendor_id` | `uuid` |  |
+| `category_id` | `int8` |  Nullable |
+| `title` | `text` |  Nullable |
+| `description` | `varchar` |  Nullable |
+| `picture_ref` | `varchar` |  Nullable |
+| `original_price` | `float8` |  Nullable |
+| `is_discounted` | `bool` |  Nullable |
+| `discount_percentage` | `float8` |  Nullable |
+| `quantity` | `int8` |  Nullable |
+| `longhitude` | `varchar` |  Nullable |
+| `latitude` | `varchar` |  Nullable |
+| `loc_summary` | `varchar` |  Nullable |
+| `created_by` | `varchar` |  Nullable |
+| `created_at` | `timestamp` |  Nullable |
+| `updated_by` | `varchar` |  Nullable |
+| `updated_at` | `timestamp` |  Nullable |
+| `is_active` | `bool` |  Nullable |
+| `expires_at` | `timestamptz` |  Nullable |
 
 ## Table `orders`
 
@@ -120,6 +121,8 @@ donate food to shelters
 | `updated_by` | `varchar` |  Nullable |
 | `updated_at` | `timestamp` |  Nullable |
 | `is_active` | `bool` |  Nullable |
+| `is_verified` | `bool` |  Nullable |
+| `inventory_status` | `varchar` |  Nullable |
 
 ## Table `roles-user-accounts`
 
@@ -177,4 +180,40 @@ review orders
 | `rating` | `float8` |  |
 | `comment` | `varchar` |  Nullable |
 | `created_at` | `timestamp` |  |
+
+## Table `farms`
+
+### Columns
+
+| Name | Type | Constraints |
+|------|------|-------------|
+| `id` | `uuid` | Primary |
+| `farmer_id` | `uuid` |  Nullable |
+| `farm_name` | `varchar` |  |
+| `address` | `varchar` |  Nullable |
+| `latitude` | `varchar` |  Nullable |
+| `longitude` | `varchar` |  Nullable |
+| `is_verified` | `bool` |  Nullable |
+| `created_at` | `timestamp` |  Nullable |
+| `created_by` | `varchar` |  Nullable |
+| `updated_at` | `timestamp` |  Nullable |
+| `updated_by` | `varchar` |  Nullable |
+| `is_active` | `bool` |  Nullable |
+
+## Table `verification_documents`
+
+### Columns
+
+| Name | Type | Constraints |
+|------|------|-------------|
+| `id` | `uuid` | Primary |
+| `account_id` | `uuid` |  Nullable |
+| `entity_type` | `varchar` |  |
+| `entity_id` | `uuid` |  |
+| `document_url` | `varchar` |  |
+| `document_type` | `varchar` |  |
+| `status` | `varchar` |  Nullable |
+| `created_at` | `timestamp` |  Nullable |
+| `reviewed_by` | `uuid` |  Nullable |
+| `reviewed_at` | `timestamp` |  Nullable |
 

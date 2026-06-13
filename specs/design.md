@@ -74,6 +74,14 @@ Refer to `app/src/main/java/com/example/bayanihanapp/ui/theme/Color.kt`.
   - Menu handles navigation to settings, payment methods, and toggling "Vendor Mode".
 - **State Properties:** `userProfile`, `impactStats`.
 
+### 3.7. Food Listing Details Screen
+- **Layout:** Product Detail Page with a large hero image, an overlapping white content card with rounded top corners, and a sticky "Add to Basket" bottom bar.
+- **Behavior:**
+  - Displays comprehensive details: title, vendor, distance, rating, description, and crossed-out original price vs discounted price.
+  - Interactive quantity selector (`[-] 1 [+]`).
+  - The sticky bottom bar updates its total price dynamically based on the selected quantity.
+- **State Properties:** `foodListing` (DTO), `quantity`, `isAddingToBasket`.
+
 ---
 
 ## 4. Vendor App Screens Behavior

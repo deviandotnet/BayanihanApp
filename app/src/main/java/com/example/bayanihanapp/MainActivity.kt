@@ -40,19 +40,27 @@ import com.example.bayanihanapp.presentation.navigation.PantryMapRoute
 import com.example.bayanihanapp.presentation.navigation.PaymentMethodsRoute
 import com.example.bayanihanapp.presentation.navigation.PersonalInfoRoute
 import com.example.bayanihanapp.presentation.navigation.ProfileRoute
+import com.example.bayanihanapp.presentation.navigation.FoodListingDetailRoute
+import com.example.bayanihanapp.presentation.foodlistingdetail.FoodListingDetailViewModel
+import com.example.bayanihanapp.presentation.foodlistingdetail.FoodListingDetailScreen
+import com.example.bayanihanapp.presentation.foodlistingdetail.FoodListingDetailState
+import com.example.bayanihanapp.presentation.foodlistingdetail.FoodListingDetailEvent
 import com.example.bayanihanapp.presentation.navigation.QrCodeRoute
 import com.example.bayanihanapp.presentation.navigation.RegisterRoute
 import com.example.bayanihanapp.presentation.navigation.SavedVendorsRoute
 import com.example.bayanihanapp.presentation.navigation.SettingsRoute
 import com.example.bayanihanapp.presentation.placeholders.BlankScreen
 import com.example.bayanihanapp.presentation.profile.ProfileScreen
-import com.example.bayanihanapp.presentation.profile.ProfileViewModel
+import com.example.bayanihanapp.presentation.pantrymap.PantryMapEvent
+import com.example.bayanihanapp.presentation.pantrymap.PantryMapScreen
+import com.example.bayanihanapp.presentation.pantrymap.PantryMapViewModel
 import com.example.bayanihanapp.presentation.register.RegisterEvent
 import com.example.bayanihanapp.presentation.register.RegisterScreen
 import com.example.bayanihanapp.presentation.register.RegisterViewModel
 import com.example.bayanihanapp.ui.theme.BayanihanAppTheme
 import kotlinx.coroutines.withTimeoutOrNull
 import com.example.bayanihanapp.data.local.SessionManager
+import com.example.bayanihanapp.presentation.profile.ProfileViewModel
 import org.koin.android.ext.android.inject
 import org.koin.androidx.compose.koinViewModel
 
@@ -258,7 +266,55 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable<PantryMapRoute> {
-                            BlankScreen("Pantry Map Screen")
+                            val viewModel: PantryMapViewModel = koinViewModel()
+                            val state by viewModel.state.collectAsState()
+                            
+                            LaunchedEffect(Unit) {
+                                viewModel.events.collect { event ->
+                                    when (event) {
+                                        is PantryMapEvent.NavigateToProfileForAuth -> {
+                                            navController.navigate(ProfileRoute) {
+                                                popUpTo(PantryMapRoute) { inclusive = false }
+                                            }
+                                        }
+                                        else -> {}
+                                    }
+                                }
+                            }
+
+                            PantryMapScreen(
+                                state = state,
+                                onAction = viewModel::onAction
+                            )
+                        }
+
+                        composable<FoodListingDetailRoute> {
+                            val viewModel: FoodListingDetailViewModel = koinViewModel()
+                            val state by viewModel.state.collectAsState()
+                            
+                            LaunchedEffect(Unit) {
+                                viewModel.events.collect { event ->
+                                    when (event) {
+                                        is FoodListingDetailEvent.NavigateBack -> {
+                                            navController.popBackStack()
+                                        }
+                                        is FoodListingDetailEvent.ShowBasketSuccess -> {
+                                            // Provide visual feedback then pop
+                                            navController.popBackStack()
+                                        }
+                                    }
+                                }
+                            }
+                            
+                            when (val contentState = state) {
+                                is FoodListingDetailState.Content -> {
+                                    FoodListingDetailScreen(
+                                        state = contentState,
+                                        onAction = viewModel::onAction
+                                    )
+                                }
+                                else -> {}
+                            }
                         }
 
                         composable<OrdersRoute> {
