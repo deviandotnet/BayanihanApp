@@ -46,6 +46,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.bayanihanapp.presentation.components.FoodCard
+import com.example.bayanihanapp.presentation.model.FoodDeal
 import com.example.bayanihanapp.ui.theme.BayanihanGreen
 import com.example.bayanihanapp.ui.theme.TextSecondary
 
@@ -54,7 +55,7 @@ import com.example.bayanihanapp.ui.theme.TextSecondary
 fun DiscoverScreen(
     state: DiscoverState,
     onAction: (DiscoverAction) -> Unit,
-    onNavigateToDealDetail: (String) -> Unit
+    onFoodListingClick: (FoodDeal) -> Unit
 ) {
     val listState = rememberLazyGridState()
     
@@ -171,7 +172,7 @@ fun DiscoverScreen(
                 items(state.listings, key = { it.id }) { deal ->
                     FoodCard(
                         deal = deal,
-                        onClick = { onNavigateToDealDetail(deal.id) },
+                        onClick = { onFoodListingClick(deal) },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

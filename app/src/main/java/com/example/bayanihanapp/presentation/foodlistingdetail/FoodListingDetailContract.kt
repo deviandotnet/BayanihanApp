@@ -19,10 +19,13 @@ sealed interface FoodListingDetailAction {
     object OnIncreaseQuantity : FoodListingDetailAction
     object OnDecreaseQuantity : FoodListingDetailAction
     object OnAddToBasketClicked : FoodListingDetailAction
+    object OnViewBasketClicked : FoodListingDetailAction
     object OnBackClicked : FoodListingDetailAction
 }
 
 sealed interface FoodListingDetailEvent {
     object NavigateBack : FoodListingDetailEvent
     object ShowBasketSuccess : FoodListingDetailEvent
+    object NavigateToBasket : FoodListingDetailEvent
+    object NavigateToProfileForAuth : FoodListingDetailEvent
 }

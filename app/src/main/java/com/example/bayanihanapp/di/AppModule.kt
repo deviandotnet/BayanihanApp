@@ -5,10 +5,12 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.example.bayanihanapp.data.local.SessionManager
 import com.example.bayanihanapp.data.repository.AuthRepositoryImpl
+import com.example.bayanihanapp.data.repository.BasketRepositoryImpl
 import com.example.bayanihanapp.data.repository.CategoryRepositoryImpl
 import com.example.bayanihanapp.data.repository.FoodListingRepositoryImpl
 import com.example.bayanihanapp.data.repository.TodoRepositoryImpl
 import com.example.bayanihanapp.domain.repository.AuthRepository
+import com.example.bayanihanapp.domain.repository.BasketRepository
 import com.example.bayanihanapp.domain.repository.CategoryRepository
 import com.example.bayanihanapp.domain.repository.FoodListingRepository
 import com.example.bayanihanapp.domain.repository.TodoRepository
@@ -20,6 +22,7 @@ import com.example.bayanihanapp.presentation.profile.ProfileViewModel
 import com.example.bayanihanapp.presentation.register.RegisterViewModel
 import com.example.bayanihanapp.presentation.todo.TodoListViewModel
 import com.example.bayanihanapp.presentation.foodlistingdetail.FoodListingDetailViewModel
+import com.example.bayanihanapp.presentation.basket.BasketViewModel
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
@@ -57,6 +60,7 @@ val dataModule = module {
     singleOf(::CategoryRepositoryImpl) { bind<CategoryRepository>() }
     singleOf(::FoodListingRepositoryImpl) { bind<FoodListingRepository>() }
     singleOf(::TodoRepositoryImpl) { bind<TodoRepository>() }
+    singleOf(::BasketRepositoryImpl) { bind<BasketRepository>() }
 }
 
 /**
@@ -72,4 +76,5 @@ val presentationModule = module {
     viewModelOf(::DiscoverViewModel)
     viewModelOf(::PantryMapViewModel)
     viewModelOf(::FoodListingDetailViewModel)
+    viewModelOf(::BasketViewModel)
 }

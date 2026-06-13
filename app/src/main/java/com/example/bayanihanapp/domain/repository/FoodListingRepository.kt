@@ -30,4 +30,12 @@ interface FoodListingRepository {
      * @param offset Starting index for pagination.
      */
     suspend fun searchFoodListings(query: String?, categoryId: Int?, limit: Int, offset: Int): Result<List<FoodListingResponseDto>>
+
+    /**
+     * Decreases the stock count of a given food listing by the specified quantity.
+     * @param id The ID of the food listing.
+     * @param quantity The quantity to decrease the stock by.
+     * @return true if successful, false otherwise.
+     */
+    suspend fun decreaseStock(id: String, quantity: Int): Boolean
 }

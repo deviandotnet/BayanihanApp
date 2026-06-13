@@ -16,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -49,6 +51,10 @@ import com.example.bayanihanapp.presentation.navigation.QrCodeRoute
 import com.example.bayanihanapp.presentation.navigation.RegisterRoute
 import com.example.bayanihanapp.presentation.navigation.SavedVendorsRoute
 import com.example.bayanihanapp.presentation.navigation.SettingsRoute
+import com.example.bayanihanapp.presentation.navigation.BasketRoute
+import com.example.bayanihanapp.presentation.basket.BasketScreen
+import com.example.bayanihanapp.presentation.basket.BasketViewModel
+import com.example.bayanihanapp.presentation.basket.BasketEvent
 import com.example.bayanihanapp.presentation.placeholders.BlankScreen
 import com.example.bayanihanapp.presentation.profile.ProfileScreen
 import com.example.bayanihanapp.presentation.pantrymap.PantryMapEvent
@@ -60,6 +66,7 @@ import com.example.bayanihanapp.presentation.register.RegisterViewModel
 import com.example.bayanihanapp.ui.theme.BayanihanAppTheme
 import kotlinx.coroutines.withTimeoutOrNull
 import com.example.bayanihanapp.data.local.SessionManager
+import com.example.bayanihanapp.presentation.discover.DiscoverScreen
 import com.example.bayanihanapp.presentation.profile.ProfileViewModel
 import org.koin.android.ext.android.inject
 import org.koin.androidx.compose.koinViewModel
@@ -76,6 +83,7 @@ class MainActivity : ComponentActivity() {
             BayanihanAppTheme {
                 val navController = rememberNavController()
                 val snackbarHostState = remember { SnackbarHostState() }
+                val snackbarScope = rememberCoroutineScope()
 
                 // Track current route for bottom bar visibility and selection
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -232,8 +240,20 @@ class MainActivity : ComponentActivity() {
                                         restoreState = true
                                     }
                                 },
-                                onNavigateToDealDetail = { id ->
-                                    navController.navigate(DealDetailRoute(dealId = id))
+                                onFoodListingClick = { deal ->
+                                    navController.navigate(
+                                        FoodListingDetailRoute(
+                                            id = deal.id,
+                                            title = deal.title,
+                                            description = deal.description,
+                                            originalPrice = deal.originalPrice,
+                                            isDiscounted = deal.discountPercentage > 0.0,
+                                            discountPercentage = deal.discountPercentage,
+                                            vendorName = deal.vendorName ?: "Local Vendor",
+                                            distanceKm = 1.5, // Dummy distance
+                                            pictureRef = deal.imageUrl ?: ""
+                                        )
+                                    )
                                 },
                                 onNavigateToSeeAllDeals = {
                                     navController.navigate(DiscoverRoute) {
@@ -256,11 +276,23 @@ class MainActivity : ComponentActivity() {
                             val discoverViewModel: com.example.bayanihanapp.presentation.discover.DiscoverViewModel = koinViewModel()
                             val state by discoverViewModel.state.collectAsState()
 
-                            com.example.bayanihanapp.presentation.discover.DiscoverScreen(
+                            DiscoverScreen(
                                 state = state,
                                 onAction = discoverViewModel::onAction,
-                                onNavigateToDealDetail = { id ->
-                                    navController.navigate(DealDetailRoute(dealId = id))
+                                onFoodListingClick = { deal ->
+                                    navController.navigate(
+                                        FoodListingDetailRoute(
+                                            id = deal.id,
+                                            title = deal.title,
+                                            description = deal.description,
+                                            originalPrice = deal.originalPrice,
+                                            isDiscounted = deal.discountPercentage > 0.0,
+                                            discountPercentage = deal.discountPercentage,
+                                            vendorName = deal.vendorName ?: "Local Vendor",
+                                            distanceKm = 1.5, // Dummy distance
+                                            pictureRef = deal.imageUrl ?: ""
+                                        )
+                                    )
                                 }
                             )
                         }
@@ -300,7 +332,22 @@ class MainActivity : ComponentActivity() {
                                         }
                                         is FoodListingDetailEvent.ShowBasketSuccess -> {
                                             // Provide visual feedback then pop
-                                            navController.popBackStack()
+                                            snackbarScope.launch {
+                                                val result = snackbarHostState.showSnackbar(
+                                                    message = "Added to basket!",
+                                                    actionLabel = "Success",
+                                                    duration = SnackbarDuration.Short
+                                                )
+                                                // We don't need to check result, we just use Success for styling
+                                            }
+                                        }
+                                        is FoodListingDetailEvent.NavigateToBasket -> {
+                                            navController.navigate(BasketRoute)
+                                        }
+                                        is FoodListingDetailEvent.NavigateToProfileForAuth -> {
+                                            navController.navigate(ProfileRoute) {
+                                                popUpTo(0) { inclusive = true }
+                                            }
                                         }
                                     }
                                 }
@@ -315,6 +362,34 @@ class MainActivity : ComponentActivity() {
                                 }
                                 else -> {}
                             }
+                        }
+
+                        composable<BasketRoute> {
+                            val basketViewModel: BasketViewModel = koinViewModel()
+                            val state by basketViewModel.state.collectAsState()
+
+                            LaunchedEffect(Unit) {
+                                basketViewModel.events.collect { event ->
+                                    when (event) {
+                                        is BasketEvent.NavigateBack -> navController.popBackStack()
+                                        is BasketEvent.CheckoutSuccess -> {
+                                            snackbarScope.launch {
+                                                snackbarHostState.showSnackbar(
+                                                    message = "Checkout complete! Quantity updated.",
+                                                    actionLabel = "Success",
+                                                    duration = SnackbarDuration.Short
+                                                )
+                                            }
+                                            navController.popBackStack(HomeRoute, false)
+                                        }
+                                    }
+                                }
+                            }
+
+                            BasketScreen(
+                                state = state,
+                                onAction = basketViewModel::onAction
+                            )
                         }
 
                         composable<OrdersRoute> {

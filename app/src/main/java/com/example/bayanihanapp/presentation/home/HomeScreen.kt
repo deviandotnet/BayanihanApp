@@ -65,7 +65,7 @@ fun HomeScreen(
     state: HomeState,
     onAction: (HomeAction) -> Unit,
     onNavigateToSearch: () -> Unit,
-    onNavigateToDealDetail: (String) -> Unit,
+    onFoodListingClick: (FoodDeal) -> Unit,
     onNavigateToSeeAllDeals: () -> Unit,
     onNavigateToSeeAllExpiring: () -> Unit
 ) {
@@ -337,7 +337,7 @@ fun HomeScreen(
                     items(state.nearbyDeals) { deal ->
                         FoodCard(
                             deal = deal,
-                            onClick = { onNavigateToDealDetail(deal.id) }
+                            onClick = { onFoodListingClick(deal) }
                         )
                     }
                 }
@@ -406,7 +406,7 @@ fun HomeScreen(
                     items(state.expiringSoon) { deal ->
                         FoodCard(
                             deal = deal,
-                            onClick = { onNavigateToDealDetail(deal.id) }
+                            onClick = { onFoodListingClick(deal) }
                         )
                     }
                 }
@@ -471,7 +471,7 @@ fun HomeScreenPreview() {
             ),
             onAction = {},
             onNavigateToSearch = {},
-            onNavigateToDealDetail = {},
+            onFoodListingClick = {},
             onNavigateToSeeAllDeals = {},
             onNavigateToSeeAllExpiring = {}
         )

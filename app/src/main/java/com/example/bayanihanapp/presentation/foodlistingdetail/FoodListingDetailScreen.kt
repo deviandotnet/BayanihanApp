@@ -7,8 +7,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Remove
@@ -23,7 +23,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.tooling.preview.Preview
 import coil.compose.AsyncImage
+import com.example.bayanihanapp.presentation.navigation.FoodListingDetailRoute
+import com.example.bayanihanapp.ui.theme.BayanihanAppTheme
 import com.example.bayanihanapp.ui.theme.BayanihanGreen
 import com.example.bayanihanapp.ui.theme.BayanihanGreenLight
 import com.example.bayanihanapp.ui.theme.WarningOrange
@@ -35,7 +38,7 @@ fun FoodListingDetailScreen(
     state: FoodListingDetailState.Content,
     onAction: (FoodListingDetailAction) -> Unit
 ) {
-    val currencyFormatter = NumberFormat.getCurrencyInstance(Locale("en", "PH"))
+    val currencyFormatter = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("en-PH"))
     val listing = state.listing
 
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
@@ -63,9 +66,9 @@ fun FoodListingDetailScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
-                        .statusBarsPadding(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top
                 ) {
                     IconButton(
                         onClick = { onAction(FoodListingDetailAction.OnBackClicked) },
@@ -73,7 +76,7 @@ fun FoodListingDetailScreen(
                             .background(Color.Black.copy(alpha = 0.5f), CircleShape)
                             .size(40.dp)
                     ) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
                     }
                     
                     IconButton(
@@ -110,7 +113,7 @@ fun FoodListingDetailScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = listing.title,
-                                style = MaterialTheme.typography.headlineSmall,
+                                style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = MaterialTheme.colorScheme.onBackground
                             )
@@ -139,19 +142,15 @@ fun FoodListingDetailScreen(
                             }
                         }
                         
-                        // Distance Box
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                            modifier = Modifier
-                                .size(50.dp)
-                                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(Icons.Default.LocationOn, contentDescription = "Distance", tint = BayanihanGreen, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "${listing.distanceKm} km",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -162,7 +161,7 @@ fun FoodListingDetailScreen(
                     // Description & Pricing
                     Text(
                         text = "Description",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -180,7 +179,7 @@ fun FoodListingDetailScreen(
                         val basePrice = if (listing.isDiscounted) listing.originalPrice * (1.0 - (listing.discountPercentage / 100.0)) else listing.originalPrice
                         Text(
                             text = currencyFormatter.format(basePrice),
-                            fontSize = 24.sp,
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = BayanihanGreen
                         )
@@ -188,7 +187,7 @@ fun FoodListingDetailScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
                                 text = currencyFormatter.format(listing.originalPrice),
-                                fontSize = 16.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textDecoration = TextDecoration.LineThrough
@@ -226,15 +225,15 @@ fun FoodListingDetailScreen(
                             IconButton(
                                 onClick = { onAction(FoodListingDetailAction.OnDecreaseQuantity) },
                                 modifier = Modifier
-                                    .size(36.dp)
+                                    .size(28.dp)
                                     .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                             ) {
-                                Icon(Icons.Default.Remove, contentDescription = "Decrease", tint = BayanihanGreen, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Default.Remove, contentDescription = "Decrease", tint = BayanihanGreen, modifier = Modifier.size(16.dp))
                             }
                             
                             Text(
                                 text = state.quantity.toString(),
-                                fontSize = 18.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
@@ -242,10 +241,10 @@ fun FoodListingDetailScreen(
                             IconButton(
                                 onClick = { onAction(FoodListingDetailAction.OnIncreaseQuantity) },
                                 modifier = Modifier
-                                    .size(36.dp)
+                                    .size(28.dp)
                                     .background(BayanihanGreenLight, CircleShape)
                             ) {
-                                Icon(Icons.Default.Add, contentDescription = "Increase", tint = BayanihanGreen, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Default.Add, contentDescription = "Increase", tint = BayanihanGreen, modifier = Modifier.size(16.dp))
                             }
                         }
                     }
@@ -263,11 +262,10 @@ fun FoodListingDetailScreen(
             color = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
         ) {
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(16.dp)
             ) {
                 Button(
                     onClick = { onAction(FoodListingDetailAction.OnAddToBasketClicked) },
@@ -290,7 +288,45 @@ fun FoodListingDetailScreen(
                         }
                     }
                 }
+                
+                Spacer(modifier = Modifier.height(12.dp))
+                
+                OutlinedButton(
+                    onClick = { onAction(FoodListingDetailAction.OnViewBasketClicked) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text("View My Basket", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = BayanihanGreen)
+                }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun FoodListingDetailScreenPreview() {
+    BayanihanAppTheme {
+        FoodListingDetailScreen(
+            state = FoodListingDetailState.Content(
+                listing = FoodListingDetailRoute(
+                    id = "1",
+                    title = "Delicious Food Item 8 from Vendor 1",
+                    vendorName = "Vendor One",
+                    description = "Perfectly edible surplus food looking for a good home.",
+                    originalPrice = 459.89,
+                    isDiscounted = true,
+                    discountPercentage = 50.0,
+                    pictureRef = "",
+                    distanceKm = 1.5
+                ),
+                quantity = 1,
+                calculatedPrice = 229.94,
+                isAddingToBasket = false
+            ),
+            onAction = {}
+        )
     }
 }

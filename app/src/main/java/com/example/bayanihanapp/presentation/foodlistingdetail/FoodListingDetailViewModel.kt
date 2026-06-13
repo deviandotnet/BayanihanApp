@@ -12,9 +12,14 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.example.bayanihanapp.domain.repository.BasketRepository
+import com.example.bayanihanapp.domain.model.BasketItem
+import com.example.bayanihanapp.data.local.SessionManager
 
 class FoodListingDetailViewModel(
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    private val basketRepository: BasketRepository,
+    private val sessionManager: SessionManager
 ) : ViewModel() {
 
     private val routeData = savedStateHandle.toRoute<FoodListingDetailRoute>()
@@ -64,11 +69,44 @@ class FoodListingDetailViewModel(
                 }
             }
             FoodListingDetailAction.OnAddToBasketClicked -> {
+                if (sessionManager.isGuest()) {
+                    viewModelScope.launch {
+                        _events.emit(FoodListingDetailEvent.NavigateToProfileForAuth)
+                    }
+                    return
+                }
+
                 viewModelScope.launch {
                     _state.update { currentState.copy(isAddingToBasket = true) }
-                    kotlinx.coroutines.delay(1000)
+                    
+                    val item = BasketItem(
+                        id = currentState.listing.id,
+                        title = currentState.listing.title,
+                        vendorName = currentState.listing.vendorName,
+                        imageUrl = currentState.listing.pictureRef,
+                        unitPrice = getBasePrice(currentState.listing),
+                        originalPrice = currentState.listing.originalPrice,
+                        isDiscounted = currentState.listing.isDiscounted,
+                        discountPercentage = currentState.listing.discountPercentage,
+                        quantity = currentState.quantity
+                    )
+                    basketRepository.addItem(item)
+                    
+                    kotlinx.coroutines.delay(500) // slight delay for visual feedback
                     _state.update { currentState.copy(isAddingToBasket = false) }
                     _events.emit(FoodListingDetailEvent.ShowBasketSuccess)
+                }
+            }
+            FoodListingDetailAction.OnViewBasketClicked -> {
+                if (sessionManager.isGuest()) {
+                    viewModelScope.launch {
+                        _events.emit(FoodListingDetailEvent.NavigateToProfileForAuth)
+                    }
+                    return
+                }
+
+                viewModelScope.launch {
+                    _events.emit(FoodListingDetailEvent.NavigateToBasket)
                 }
             }
             FoodListingDetailAction.OnBackClicked -> {

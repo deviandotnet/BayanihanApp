@@ -41,3 +41,4 @@ import kotlinx.serialization.Serializable
 @Serializable data object NotificationsRoute
 @Serializable data object HelpAndSupportRoute
 @Serializable data object QrCodeRoute
+@Serializable data object BasketRoute

@@ -8,6 +8,7 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.from
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 
 /**
  * Concrete implementation of [FoodListingRepository].
@@ -92,6 +93,37 @@ class FoodListingRepositoryImpl(
                 Result.success(listings)
             } catch (e: Exception) {
                 Result.failure(e)
+            }
+        }
+    }
+
+    @Serializable
+    private data class StockUpdate(val quantity: Long?)
+
+    override suspend fun decreaseStock(id: String, quantity: Int): Boolean {
+        return withContext(Dispatchers.IO) {
+            try {
+                // Fetch current quantity
+                val listing = supabaseClient.from("food-listings")
+                    .select { filter { eq("id", id) } }
+                    .decodeSingle<FoodListingResponseDto>()
+                
+                val newQuantity = listing.quantity?.minus(quantity)
+                newQuantity?.let {
+                    if (it < 0) {
+                        return@withContext false
+                    }
+                }
+                
+                // Update with new quantity
+                supabaseClient.from("food-listings")
+                    .update(StockUpdate(newQuantity)) {
+                        filter { eq("id", id) }
+                    }
+                true
+            } catch (e: Exception) {
+                e.printStackTrace()
+                false
             }
         }
     }
