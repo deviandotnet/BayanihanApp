@@ -80,15 +80,15 @@ class LoginViewModel(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
 
-            authRepository.getStoredPasswordHash(current.email.trim())
-                .onSuccess { (storedHash, roleId) ->
-                    val isValid = PasswordHasher.verify(current.password, storedHash)
-
-                    if (isValid) {
-                        sessionManager.saveSession(current.email.trim(), current.rememberMe, roleId)
-                        _state.update { it.copy(isLoading = false) }
-                        _events.send(LoginEvent.LoginSuccess)
-                    } else {
+            authRepository.authenticateUser(current.email.trim(), current.password)
+                .onSuccess { result ->
+                    sessionManager.saveSession(current.email.trim(), current.rememberMe, result.roleId, result.accountId, result.roleUserAccountId)
+                    _state.update { it.copy(isLoading = false) }
+                    _events.send(LoginEvent.LoginSuccess)
+                }
+                .onFailure { error ->
+                    val errorMessage = error.message ?: "Login failed. Please try again."
+                    if (errorMessage.contains("Incorrect password")) {
                         _state.update {
                             it.copy(
                                 isLoading = false,
@@ -96,20 +96,15 @@ class LoginViewModel(
                             )
                         }
                         _events.send(LoginEvent.LoginError("Incorrect password"))
+                    } else {
+                        _state.update {
+                            it.copy(
+                                isLoading = false,
+                                emailError = "Account not found or network error"
+                            )
+                        }
+                        _events.send(LoginEvent.LoginError(errorMessage))
                     }
-                }
-                .onFailure { error ->
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            emailError = "Account not found or network error"
-                        )
-                    }
-                    _events.send(
-                        LoginEvent.LoginError(
-                            error.message ?: "Login failed. Please try again."
-                        )
-                    )
                 }
         }
     }

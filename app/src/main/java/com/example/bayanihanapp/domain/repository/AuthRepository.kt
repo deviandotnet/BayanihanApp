@@ -1,6 +1,13 @@
 package com.example.bayanihanapp.domain.repository
 
 import com.example.bayanihanapp.data.model.RegisterRequestDto
+import com.example.bayanihanapp.data.model.UserProfileDto
+
+data class AuthResult(
+    val roleId: Int?,
+    val accountId: String,
+    val roleUserAccountId: String?
+)
 
 /**
  * Repository contract for authentication operations.
@@ -9,13 +16,13 @@ interface AuthRepository {
     suspend fun registerUser(request: RegisterRequestDto, roleId: Int): Result<Unit>
 
     /**
-     * Authenticates a user by email.
-     * Returns the stored password hash and the role ID on success, or failure if user not found.
+     * Authenticates the user by verifying the password hash, then retrieves their role details.
+     * @return Result containing AuthResult on success, or an error if authentication fails.
      */
-    suspend fun getStoredPasswordHash(email: String): Result<Pair<String, Int?>>
+    suspend fun authenticateUser(email: String, rawPassword: String): Result<AuthResult>
 
     /**
      * Retrieves the minimal user profile data required for the Home Screen.
      */
-    suspend fun getUserProfile(email: String): Result<com.example.bayanihanapp.data.model.UserProfileDto>
+    suspend fun getUserProfile(email: String): Result<UserProfileDto>
 }

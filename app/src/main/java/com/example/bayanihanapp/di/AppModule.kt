@@ -14,6 +14,8 @@ import com.example.bayanihanapp.domain.repository.BasketRepository
 import com.example.bayanihanapp.domain.repository.CategoryRepository
 import com.example.bayanihanapp.domain.repository.FoodListingRepository
 import com.example.bayanihanapp.domain.repository.TodoRepository
+import com.example.bayanihanapp.data.repository.OrderRepositoryImpl
+import com.example.bayanihanapp.domain.repository.OrderRepository
 import com.example.bayanihanapp.presentation.home.HomeViewModel
 import com.example.bayanihanapp.presentation.discover.DiscoverViewModel
 import com.example.bayanihanapp.presentation.pantrymap.PantryMapViewModel
@@ -23,6 +25,8 @@ import com.example.bayanihanapp.presentation.register.RegisterViewModel
 import com.example.bayanihanapp.presentation.todo.TodoListViewModel
 import com.example.bayanihanapp.presentation.foodlistingdetail.FoodListingDetailViewModel
 import com.example.bayanihanapp.presentation.basket.BasketViewModel
+import com.example.bayanihanapp.presentation.orders.OrdersViewModel
+import com.example.bayanihanapp.presentation.orderdetail.OrderDetailViewModel
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
@@ -61,6 +65,7 @@ val dataModule = module {
     singleOf(::FoodListingRepositoryImpl) { bind<FoodListingRepository>() }
     singleOf(::TodoRepositoryImpl) { bind<TodoRepository>() }
     singleOf(::BasketRepositoryImpl) { bind<BasketRepository>() }
+    singleOf(::OrderRepositoryImpl) { bind<OrderRepository>() }
 }
 
 /**
@@ -77,4 +82,6 @@ val presentationModule = module {
     viewModelOf(::PantryMapViewModel)
     viewModelOf(::FoodListingDetailViewModel)
     viewModelOf(::BasketViewModel)
+    viewModelOf(::OrdersViewModel)
+    viewModelOf(::OrderDetailViewModel)
 }

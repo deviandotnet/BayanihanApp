@@ -215,12 +215,19 @@ fun FoodListingDetailScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "Quantity",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
+                        Column {
+                            Text(
+                                text = "Quantity",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            Text(
+                                text = "Stocks left: ${state.availableStock}",
+                                fontSize = 12.sp,
+                                color = if (state.availableStock <= 5) WarningOrange else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(
                                 onClick = { onAction(FoodListingDetailAction.OnDecreaseQuantity) },
@@ -250,6 +257,7 @@ fun FoodListingDetailScreen(
                     }
                 }
             }
+            
         }
         
         // Sticky Bottom Bar
@@ -320,10 +328,12 @@ fun FoodListingDetailScreenPreview() {
                     isDiscounted = true,
                     discountPercentage = 50.0,
                     pictureRef = "",
-                    distanceKm = 1.5
+                    distanceKm = 1.5,
+                    stockCount = 10L
                 ),
                 quantity = 1,
                 calculatedPrice = 229.94,
+                availableStock = 10L,
                 isAddingToBasket = false
             ),
             onAction = {}

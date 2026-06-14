@@ -38,4 +38,11 @@ interface FoodListingRepository {
      * @return true if successful, false otherwise.
      */
     suspend fun decreaseStock(id: String, quantity: Int): Boolean
+
+    /**
+     * Fetches the real-time available stock for a listing.
+     * @param id The ID of the food listing.
+     * @return Result containing the available stock quantity.
+     */
+    suspend fun getAvailableStock(id: String): Result<Long>
 }

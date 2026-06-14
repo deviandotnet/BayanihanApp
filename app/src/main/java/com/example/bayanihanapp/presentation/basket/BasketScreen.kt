@@ -185,17 +185,6 @@ fun BasketScreen(
                     }
                 }
             }
-
-            if (state.checkoutError != null) {
-                // Usually handled by Snackbar in MainActivity, but we can show inline error here as fallback
-                Text(
-                    text = state.checkoutError,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(16.dp)
-                )
-            }
         }
     }
 }

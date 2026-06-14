@@ -9,6 +9,7 @@ sealed interface FoodListingDetailState {
         val listing: FoodListingDetailRoute,
         val quantity: Int = 1,
         val calculatedPrice: Double = 0.0,
+        val availableStock: Long = 0,
         val isAddingToBasket: Boolean = false
     ) : FoodListingDetailState
     
@@ -28,4 +29,5 @@ sealed interface FoodListingDetailEvent {
     object ShowBasketSuccess : FoodListingDetailEvent
     object NavigateToBasket : FoodListingDetailEvent
     object NavigateToProfileForAuth : FoodListingDetailEvent
+    data class ShowSnackbar(val message: String) : FoodListingDetailEvent
 }

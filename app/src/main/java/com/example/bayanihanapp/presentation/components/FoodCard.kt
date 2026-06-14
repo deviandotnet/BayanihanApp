@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -58,7 +59,8 @@ fun FoodCard(
     Card(
         modifier = modifier
             .width(160.dp)
-            .clickable { onClick() },
+            .then(if (deal.stockCount > 0) Modifier.clickable { onClick() } else Modifier)
+            .then(if (deal.stockCount <= 0) Modifier.alpha(0.5f) else Modifier),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -109,15 +111,19 @@ fun FoodCard(
                 )
 
                 // Status Badge Overlay - Top Left (Expiry / Stock)
+                val isOutOfStock = deal.stockCount <= 0
+                val isLowStock = deal.stockCount in 1..5
+
                 val expiryText = when {
+                    isOutOfStock -> "OUT OF STOCK"
                     deal.isExpiringSoon && deal.expiresInString != null -> deal.expiresInString
                     deal.isExpiringSoon -> "Expiring Soon"
-                    deal.stockCount <= 2 -> "${deal.stockCount} left"
+                    isLowStock -> "LOW STOCK"
                     else -> null
                 }
                 
                 if (expiryText != null) {
-                    val badgeColor = if (deal.isExpiringSoon) ErrorRed else WarningOrange
+                    val badgeColor = if (isOutOfStock || deal.isExpiringSoon) ErrorRed else WarningOrange
                     Box(
                         modifier = Modifier
                             .padding(8.dp)

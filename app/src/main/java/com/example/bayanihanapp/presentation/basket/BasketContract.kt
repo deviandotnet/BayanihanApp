@@ -7,8 +7,7 @@ data class BasketState(
     val subtotal: Double = 0.0,
     val platformFee: Double = 15.0,
     val isCheckingOut: Boolean = false,
-    val showCheckoutDialog: Boolean = false,
-    val checkoutError: String? = null
+    val showCheckoutDialog: Boolean = false
 ) {
     val total: Double get() = subtotal + platformFee
 }
@@ -26,4 +25,5 @@ sealed interface BasketAction {
 sealed interface BasketEvent {
     object NavigateBack : BasketEvent
     object CheckoutSuccess : BasketEvent
+    data class ShowSnackbar(val message: String) : BasketEvent
 }

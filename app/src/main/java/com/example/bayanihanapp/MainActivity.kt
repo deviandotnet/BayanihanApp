@@ -56,6 +56,13 @@ import com.example.bayanihanapp.presentation.basket.BasketScreen
 import com.example.bayanihanapp.presentation.basket.BasketViewModel
 import com.example.bayanihanapp.presentation.basket.BasketEvent
 import com.example.bayanihanapp.presentation.placeholders.BlankScreen
+import com.example.bayanihanapp.presentation.orders.OrdersScreen
+import com.example.bayanihanapp.presentation.orders.OrdersViewModel
+import com.example.bayanihanapp.presentation.orders.OrdersEvent
+import com.example.bayanihanapp.presentation.navigation.OrderDetailRoute
+import com.example.bayanihanapp.presentation.orderdetail.OrderDetailScreen
+import com.example.bayanihanapp.presentation.orderdetail.OrderDetailViewModel
+import com.example.bayanihanapp.presentation.orderdetail.OrderDetailEvent
 import com.example.bayanihanapp.presentation.profile.ProfileScreen
 import com.example.bayanihanapp.presentation.pantrymap.PantryMapEvent
 import com.example.bayanihanapp.presentation.pantrymap.PantryMapScreen
@@ -251,7 +258,8 @@ class MainActivity : ComponentActivity() {
                                             discountPercentage = deal.discountPercentage,
                                             vendorName = deal.vendorName ?: "Local Vendor",
                                             distanceKm = 1.5, // Dummy distance
-                                            pictureRef = deal.imageUrl ?: ""
+                                            pictureRef = deal.imageUrl ?: "",
+                                            stockCount = deal.stockCount.toLong()
                                         )
                                     )
                                 },
@@ -290,7 +298,8 @@ class MainActivity : ComponentActivity() {
                                             discountPercentage = deal.discountPercentage,
                                             vendorName = deal.vendorName ?: "Local Vendor",
                                             distanceKm = 1.5, // Dummy distance
-                                            pictureRef = deal.imageUrl ?: ""
+                                            pictureRef = deal.imageUrl ?: "",
+                                            stockCount = deal.stockCount.toLong()
                                         )
                                     )
                                 }
@@ -349,6 +358,15 @@ class MainActivity : ComponentActivity() {
                                                 popUpTo(0) { inclusive = true }
                                             }
                                         }
+                                        is FoodListingDetailEvent.ShowSnackbar -> {
+                                            snackbarScope.launch {
+                                                snackbarHostState.showSnackbar(
+                                                    message = event.message,
+                                                    actionLabel = "Error",
+                                                    duration = SnackbarDuration.Short
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -382,6 +400,15 @@ class MainActivity : ComponentActivity() {
                                             }
                                             navController.popBackStack(HomeRoute, false)
                                         }
+                                        is BasketEvent.ShowSnackbar -> {
+                                            snackbarScope.launch {
+                                                snackbarHostState.showSnackbar(
+                                                    message = event.message,
+                                                    actionLabel = "Error",
+                                                    duration = SnackbarDuration.Short
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -393,7 +420,51 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable<OrdersRoute> {
-                            BlankScreen("Orders Screen")
+                            val viewModel: OrdersViewModel = koinViewModel()
+                            val state by viewModel.state.collectAsState()
+
+                            LaunchedEffect(Unit) {
+                                viewModel.events.collect { event ->
+                                    when (event) {
+                                        is OrdersEvent.NavigateBack -> navController.popBackStack()
+                                        is OrdersEvent.NavigateToOrderDetail -> {
+                                            navController.navigate(OrderDetailRoute(event.orderId))
+                                        }
+                                    }
+                                }
+                            }
+
+                            OrdersScreen(
+                                state = state,
+                                onAction = viewModel::onAction
+                            )
+                        }
+
+                        composable<OrderDetailRoute> {
+                            val viewModel: OrderDetailViewModel = koinViewModel()
+                            val state by viewModel.state.collectAsState()
+                            
+                            LaunchedEffect(Unit) {
+                                viewModel.events.collect { event ->
+                                    when (event) {
+                                        is OrderDetailEvent.NavigateBack -> navController.popBackStack()
+                                        is OrderDetailEvent.OrderCancelledSuccess -> {
+                                            snackbarScope.launch {
+                                                snackbarHostState.showSnackbar(
+                                                    message = "Order cancelled successfully.",
+                                                    actionLabel = "Dismiss",
+                                                    duration = SnackbarDuration.Short
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            OrderDetailScreen(
+                                state = state,
+                                onAction = viewModel::onAction
+                            )
                         }
 
                         composable<ProfileRoute> {

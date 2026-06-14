@@ -9,7 +9,7 @@ data class RoleDto(
 )
 
 @Serializable
-data class RoleUserAccountJoinDto(
+data class RoleUserAccountResponseDto(
+    @SerialName("id") val id: String,
     @SerialName("role_id") val roleId: Int,
-    @SerialName("roles") val role: RoleDto? = null
 )

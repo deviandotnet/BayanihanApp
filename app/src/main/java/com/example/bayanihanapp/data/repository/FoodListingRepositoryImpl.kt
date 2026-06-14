@@ -100,13 +100,16 @@ class FoodListingRepositoryImpl(
     @Serializable
     private data class StockUpdate(val quantity: Long?)
 
+    @Serializable
+    private data class StockFetch(val quantity: Long?)
+
     override suspend fun decreaseStock(id: String, quantity: Int): Boolean {
         return withContext(Dispatchers.IO) {
             try {
                 // Fetch current quantity
                 val listing = supabaseClient.from("food-listings")
-                    .select { filter { eq("id", id) } }
-                    .decodeSingle<FoodListingResponseDto>()
+                    .select(io.github.jan.supabase.postgrest.query.Columns.raw("quantity")) { filter { eq("id", id) } }
+                    .decodeSingle<StockFetch>()
                 
                 val newQuantity = listing.quantity?.minus(quantity)
                 newQuantity?.let {
@@ -124,6 +127,20 @@ class FoodListingRepositoryImpl(
             } catch (e: Exception) {
                 e.printStackTrace()
                 false
+            }
+        }
+    }
+
+    override suspend fun getAvailableStock(id: String): Result<Long> {
+        return withContext(Dispatchers.IO) {
+            try {
+                val listing = supabaseClient.from("food-listings")
+                    .select(io.github.jan.supabase.postgrest.query.Columns.raw("quantity")) { filter { eq("id", id) } }
+                    .decodeSingle<StockFetch>()
+                
+                Result.success(listing.quantity ?: 0L)
+            } catch (e: Exception) {
+                Result.failure(e)
             }
         }
     }

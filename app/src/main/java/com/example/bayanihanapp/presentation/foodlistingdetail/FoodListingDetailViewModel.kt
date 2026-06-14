@@ -16,9 +16,12 @@ import com.example.bayanihanapp.domain.repository.BasketRepository
 import com.example.bayanihanapp.domain.model.BasketItem
 import com.example.bayanihanapp.data.local.SessionManager
 
+import com.example.bayanihanapp.domain.repository.FoodListingRepository
+
 class FoodListingDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val basketRepository: BasketRepository,
+    private val foodListingRepository: FoodListingRepository,
     private val sessionManager: SessionManager
 ) : ViewModel() {
 
@@ -28,7 +31,8 @@ class FoodListingDetailViewModel(
         FoodListingDetailState.Content(
             listing = routeData,
             quantity = 1,
-            calculatedPrice = getBasePrice(routeData)
+            calculatedPrice = getBasePrice(routeData),
+            availableStock = routeData.stockCount
         )
     )
     val state: StateFlow<FoodListingDetailState> = _state.asStateFlow()
@@ -60,12 +64,18 @@ class FoodListingDetailViewModel(
                 }
             }
             FoodListingDetailAction.OnIncreaseQuantity -> {
-                val newQty = currentState.quantity + 1
-                _state.update {
-                    currentState.copy(
-                        quantity = newQty,
-                        calculatedPrice = getBasePrice(currentState.listing) * newQty
-                    )
+                if (currentState.quantity < currentState.availableStock) {
+                    val newQty = currentState.quantity + 1
+                    _state.update {
+                        currentState.copy(
+                            quantity = newQty,
+                            calculatedPrice = getBasePrice(currentState.listing) * newQty
+                        )
+                    }
+                } else {
+                    viewModelScope.launch {
+                        _events.emit(FoodListingDetailEvent.ShowSnackbar("Cannot add more. Only ${currentState.availableStock} items left in stock."))
+                    }
                 }
             }
             FoodListingDetailAction.OnAddToBasketClicked -> {
@@ -79,6 +89,24 @@ class FoodListingDetailViewModel(
                 viewModelScope.launch {
                     _state.update { currentState.copy(isAddingToBasket = true) }
                     
+                    // Verify live stock from Supabase
+                    val stockResult = foodListingRepository.getAvailableStock(currentState.listing.id)
+                    val currentLiveStock = stockResult.getOrNull() ?: currentState.availableStock
+                    
+                    if (currentState.quantity > currentLiveStock) {
+                        // Out of sync! Update local stock and show snackbar
+                        _events.emit(FoodListingDetailEvent.ShowSnackbar("Sorry, only $currentLiveStock items left in stock."))
+                        _state.update {
+                            currentState.copy(
+                                isAddingToBasket = false,
+                                availableStock = currentLiveStock,
+                                quantity = if (currentLiveStock > 0) 1 else 0, // Reset quantity
+                                calculatedPrice = getBasePrice(currentState.listing) * (if (currentLiveStock > 0) 1 else 0)
+                            )
+                        }
+                        return@launch
+                    }
+
                     val item = BasketItem(
                         id = currentState.listing.id,
                         title = currentState.listing.title,

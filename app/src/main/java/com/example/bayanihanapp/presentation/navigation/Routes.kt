@@ -32,13 +32,20 @@ import kotlinx.serialization.Serializable
     val discountPercentage: Double,
     val vendorName: String,
     val distanceKm: Double,
-    val pictureRef: String
+    val pictureRef: String,
+    val stockCount: Long
 )
 @Serializable data object SettingsRoute
 @Serializable data object PaymentMethodsRoute
 @Serializable data object PersonalInfoRoute
 @Serializable data object SavedVendorsRoute
 @Serializable data object NotificationsRoute
-@Serializable data object HelpAndSupportRoute
-@Serializable data object QrCodeRoute
+@Serializable
+object HelpAndSupportRoute
+
+@Serializable
+object QrCodeRoute
+
+@Serializable
+data class OrderDetailRoute(val orderId: String)
 @Serializable data object BasketRoute
